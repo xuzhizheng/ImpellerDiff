@@ -1,0 +1,89 @@
+{
+  "training_rows": 77111,
+  "validation_rows": 5428,
+  "validation_draws": 4096,
+  "steps": 5600,
+  "batch_size": 512,
+  "best_validation_eps_mse": 0.4545980393886566,
+  "best_step": 5200,
+  "chronological_validation": [
+    {
+      "step": 400,
+      "validation_eps_mse": 0.46867379546165466
+    },
+    {
+      "step": 800,
+      "validation_eps_mse": 0.4626249074935913
+    },
+    {
+      "step": 1200,
+      "validation_eps_mse": 0.4615417718887329
+    },
+    {
+      "step": 1600,
+      "validation_eps_mse": 0.4580112397670746
+    },
+    {
+      "step": 2000,
+      "validation_eps_mse": 0.45708513259887695
+    },
+    {
+      "step": 2400,
+      "validation_eps_mse": 0.4563269317150116
+    },
+    {
+      "step": 2800,
+      "validation_eps_mse": 0.45610567927360535
+    },
+    {
+      "step": 3200,
+      "validation_eps_mse": 0.4546748995780945
+    },
+    {
+      "step": 3600,
+      "validation_eps_mse": 0.45495790243148804
+    },
+    {
+      "step": 4000,
+      "validation_eps_mse": 0.45506376028060913
+    },
+    {
+      "step": 4400,
+      "validation_eps_mse": 0.45487040281295776
+    },
+    {
+      "step": 4800,
+      "validation_eps_mse": 0.4546945095062256
+    },
+    {
+      "step": 5200,
+      "validation_eps_mse": 0.4545980393886566
+    },
+    {
+      "step": 5600,
+      "validation_eps_mse": 0.4547871947288513
+    }
+  ],
+  "seed": 20261205,
+  "device": "cuda",
+  "torch_version": "2.10.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "train_seconds": 23.80068250000477,
+  "input_dimension": 6,
+  "condition_range": [
+    4.789644241333008,
+    16.571880340576172
+  ],
+  "train_noise_steps": 128,
+  "sampling_steps": 40,
+  "condition_dropout": 0.12,
+  "guidance": 1.3,
+  "balanced_log_power_bins": 32,
+  "optional_row_weights": false,
+  "selection": "minimum fixed-panel, condition-bin-balanced validation noise prediction MSE",
+  "max_epochs": 100,
+  "max_steps": 15061,
+  "patience_checks": 6,
+  "min_delta": 0.0001,
+  "stop_reason": "patience"
+}

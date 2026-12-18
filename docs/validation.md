@@ -1,0 +1,63 @@
+# Independent CFD comparison
+
+[Overview](../README.md) · [Method](method.md) · [Data and models](data.md) · [Reproduction](reproduction.md)
+
+## Five designs at three speeds
+
+The [case selection code](../experiments/validation/cad.py) takes the primary ImpellerDiff predictions at the nearest log-power targets to 0.01, 0.1, 1 and 10 W and at the largest target. Within each group of three-speed surrogate hits, it chooses the medoid of the six range-normalized geometry coordinates. Each design retains its target index, seed and sample index.
+
+The table shows the signed relative deviation of Fluent shaft power from the requested power. All entries use the same nominal target for the three speeds. Percentages are rounded for display.
+
+| Case | Target (W) | −1% speed | Nominal | +1% speed |
+|---|---:|---:|---:|---:|
+| S1 | 0.010072 | +6.411% | +8.612% | **+10.835%** |
+| S2 | 0.107656 | +3.485% | +5.840% | +8.225% |
+| S3 | 1.150665 | +1.551% | +4.253% | +7.001% |
+| S4 | 9.146264 | +1.577% | +4.374% | +7.246% |
+| S5 | 29.901846 | −1.242% | +1.564% | +4.433% |
+
+The [full-precision results](../validation/fluent/power_15.csv) show that 14 of 15 operating points lie within a **post hoc ±10%** interval. S1 at +1% speed exceeds the upper limit. Four designs meet the interval at all three speeds. The selected designs share a screening rule, and each triplet shares geometry and mesh. These observations describe the five cases only. The surrogate benchmark uses its own ±5% criterion.
+
+![Selected designs, nominal CFD sections and three-speed power results](../figures/cases_fluent.png)
+
+## Geometry and flow model
+
+The [CAD files](../validation/cad/) use millimetres. Each pair contains the wetted rotor and the fluid domain. The model has four pitched rectangular blades, a cylindrical shaft and a flat-bottomed, unbaffled tank. Each speed for a given geometry uses the same mesh. [Mesh statistics](../validation/mesh/mesh.csv) give cell counts, minimum orthogonal quality and distances to the rotor wall.
+
+The reference calculations use Ansys Fluent 2026 R1 with steady, isothermal, incompressible laminar flow in a single rotating reference frame. The tank wall and bottom are stationary in the laboratory frame. Rotor surfaces are stationary relative to the rotating frame. The top is a symmetry plane.
+
+The solver coordinates use a unit tank diameter. A physical length in millimetres is divided by 300 to reach the corresponding normalized coordinate. Reference density and rotation rate both have numerical value one, with the operating Reynolds number set through viscosity. Physical shaft power follows from the dimensional speed and impeller diameter.
+
+## Reconstruct the power
+
+```bash
+python reproduce.py cad
+python reproduce.py cfd
+python reproduce.py fig3
+```
+
+- `cad` constructs the five rotor and five fluid solids, reopens each STEP export, checks volumes and compares the case and speed tables.
+- `cfd` reads the [per-iteration moments](../validation/fluent/torque/) and verifies every recorded 200-iteration checkpoint. It writes `torque_checks.csv` and `Fig3_Fluent.csv`.
+- `fig3` reads the nominal pressure and speed sections and the complete [torque history](../validation/fluent/torque_history.csv). It checks numerical labels and the exported PDF, SVG and PNG.
+
+These commands operate offline. The distributed data include extracted sections and hashes for the external three-dimensional case and data files. Running a new solver calculation or integrating stresses directly over a full field requires the corresponding mesh, case and data files.
+
+### Torque and numerical criteria
+
+The torque files contain the iteration index and signed, normalized rotor and stationary-wall moments. The [reconstruction](../experiments/validation/torque.py) uses the last 50 iterations of each 200-iteration block. With mean rotor moment $M$, physical tank diameter $T$ and rotation rate $N$ in revolutions per second,
+
+$$
+\tau = M\rho N^2 T^5, \qquad
+N_p = 2\pi M (T/D)^5, \qquad
+P = 2\pi N\tau.
+$$
+
+The processed `rotor_mNm` column uses millinewton metres. Divide by 1,000 before computing power in watts. The 15 histories contain 196,400 iterations and 982 checkpoint windows.
+
+The numerical review requires positive rotor and negative stationary moments, a continuity residual below $10^{-4}$ and all three momentum residuals at most $10^{-5}$. The relative rotor-moment change between consecutive 50-iteration windows and the relative population standard deviation of the terminal window must each stay at or below 1%. The absolute sum of rotor and stationary moments divided by the rotor magnitude must stay below 2%.
+
+The [evidence file](../validation/fluent/evidence.json) records calculation completion, checkpoint usability, numerical acceptance and software exit separately. All 15 calculations completed with usable, numerically accepted data. The S5 +1% calculation returned native exit code `3221225477` during shutdown after saving and readback. The independent review and the recorded exit code are both retained.
+
+### Section data
+
+Each `S*_sections.npz` contains `xz` and `xy` plane coordinates, triangular connectivity, boundaries, speeds and pressures. The velocity panels divide speed by the tip velocity $U_\mathrm{tip}=\pi D N$. The pressure panel uses $p/(0.5\rho U_\mathrm{tip}^2)$. The [section metadata](../validation/fluent/designs.json) give the plane locations, tip speeds and mesh sizes. Only the nominal speeds supply the flow maps.

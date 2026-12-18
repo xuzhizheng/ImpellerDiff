@@ -1,0 +1,72 @@
+{
+  "raw_sha256": "ce0075d005eb5be7a4282323486122e3069cdba916b3da6f6d81993eb540e9bf",
+  "geometry_columns": [
+    "T/D",
+    "H/T",
+    "T/C",
+    "D/W",
+    "E/W",
+    "theta"
+  ],
+  "power_bin_edges_W": [
+    0.002656872962681316,
+    0.028397446285221235,
+    0.30352032891636316,
+    3.244115303193345,
+    34.67406660366823
+  ],
+  "raw_audit": {
+    "raw_rows": 100000,
+    "labeled_rows": 99701,
+    "explicit_failure_rows": 299,
+    "failed_Re_median": 86.840425,
+    "valid_theta_zero": 2106,
+    "hub_equals_tip_width_rows": 100000,
+    "repeated_labeled_geometries": 0,
+    "labeled_min_max": {
+      "T/D": [
+        2.00001,
+        3.99999
+      ],
+      "H/T": [
+        1.000002,
+        1.499998
+      ],
+      "T/C": [
+        2.000015,
+        4.999985
+      ],
+      "D/W": [
+        3.000015,
+        5.999985
+      ],
+      "D/W_Hub": [
+        3.000015,
+        5.999985
+      ],
+      "E/W": [
+        0.100001,
+        0.199999
+      ],
+      "theta": [
+        0.0,
+        1.047192
+      ],
+      "Re": [
+        1.000495,
+        99.999505
+      ],
+      "Np": [
+        1.14946,
+        96.181266
+      ]
+    }
+  },
+  "outputs": {
+    "assignments.csv": "d4656745d43c90b739ea6425c9457925817da848b7e792250f5568ab01461227",
+    "audit.csv": "88cf28c3e2b28594febd13d5dcf01ebafeb9535221902fb46f2cf787a2f2137a",
+    "coverage.csv": "09dad6789d1b62fe8581597b0172ba7ee4aba1ab202b7bb69674235d2aafa558",
+    "exclusions.csv": "9518c8308a5c8c21089ef7cee23f73b8d9e98d69a9c9db0343f140ee4f4b59e2"
+  },
+  "split_sha256": "e81c5120e3a743ee2abbb561a93849842788fae7060adae7af618c937aec064b"
+}

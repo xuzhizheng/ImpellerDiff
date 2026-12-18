@@ -1,0 +1,34 @@
+{
+  "proxy_calibration_log_error_q90": 0.025987129319231528,
+  "frozen_calibration_log_error_q90": 0.004513394682453641,
+  "log_pi_training_range": [
+    4.859528848434911,
+    16.698593880888726
+  ],
+  "target": "log(Np Re^3 (T/D))",
+  "prior": "Uniform(Re;1,100) and uniform empirical valid training geometry",
+  "target_band_relative": [
+    0.95,
+    1.05
+  ],
+  "quadrature": "65 log-Re knots; integrate all inverse band segments under linear-Re prior",
+  "calibration_size": 5446,
+  "calibration_scope": "90th absolute log error under ordinary calibration sampling; no guarantee after inverse selection",
+  "proposed_pairs": 87130,
+  "retained_pairs": 78466,
+  "weights": "operating prior mass normalized within 64 equal log-Pi bins; unweighted uses same feasible pairs",
+  "training_mass_quantiles": [
+    3.037778131758589e-07,
+    0.0003892074381669564,
+    0.0026364328450335798,
+    0.012180867536295652,
+    0.018638706507524826
+  ],
+  "normalized_weight_quantiles": [
+    0.0014326405140995277,
+    0.8377647781173871,
+    0.995840913297592,
+    1.1764492979683894,
+    1.559583065247615
+  ]
+}

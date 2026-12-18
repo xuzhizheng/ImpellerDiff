@@ -1,0 +1,105 @@
+{
+  "training_rows": 78466,
+  "validation_rows": 5445,
+  "validation_draws": 4096,
+  "steps": 7200,
+  "batch_size": 512,
+  "best_validation_eps_mse": 0.4558078944683075,
+  "best_step": 6000,
+  "chronological_validation": [
+    {
+      "step": 400,
+      "validation_eps_mse": 0.46943652629852295
+    },
+    {
+      "step": 800,
+      "validation_eps_mse": 0.4633466601371765
+    },
+    {
+      "step": 1200,
+      "validation_eps_mse": 0.46216630935668945
+    },
+    {
+      "step": 1600,
+      "validation_eps_mse": 0.4593895673751831
+    },
+    {
+      "step": 2000,
+      "validation_eps_mse": 0.45846208930015564
+    },
+    {
+      "step": 2400,
+      "validation_eps_mse": 0.4567949175834656
+    },
+    {
+      "step": 2800,
+      "validation_eps_mse": 0.4575011134147644
+    },
+    {
+      "step": 3200,
+      "validation_eps_mse": 0.4568061828613281
+    },
+    {
+      "step": 3600,
+      "validation_eps_mse": 0.4568295478820801
+    },
+    {
+      "step": 4000,
+      "validation_eps_mse": 0.4566385746002197
+    },
+    {
+      "step": 4400,
+      "validation_eps_mse": 0.4562671184539795
+    },
+    {
+      "step": 4800,
+      "validation_eps_mse": 0.45582205057144165
+    },
+    {
+      "step": 5200,
+      "validation_eps_mse": 0.45601677894592285
+    },
+    {
+      "step": 5600,
+      "validation_eps_mse": 0.4562041163444519
+    },
+    {
+      "step": 6000,
+      "validation_eps_mse": 0.4558078944683075
+    },
+    {
+      "step": 6400,
+      "validation_eps_mse": 0.4558480978012085
+    },
+    {
+      "step": 6800,
+      "validation_eps_mse": 0.45605355501174927
+    },
+    {
+      "step": 7200,
+      "validation_eps_mse": 0.45632097125053406
+    }
+  ],
+  "seed": 20261205,
+  "device": "cuda",
+  "torch_version": "2.10.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "train_seconds": 24.701920099993004,
+  "input_dimension": 6,
+  "condition_range": [
+    4.86151123046875,
+    16.6284122467041
+  ],
+  "train_noise_steps": 128,
+  "sampling_steps": 40,
+  "condition_dropout": 0.12,
+  "guidance": 1.3,
+  "balanced_log_power_bins": 32,
+  "optional_row_weights": true,
+  "selection": "minimum fixed-panel, condition-bin-balanced validation noise prediction MSE",
+  "max_epochs": 100,
+  "max_steps": 15326,
+  "patience_checks": 6,
+  "min_delta": 0.0001,
+  "stop_reason": "patience"
+}

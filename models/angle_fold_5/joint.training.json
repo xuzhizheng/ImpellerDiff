@@ -1,0 +1,77 @@
+{
+  "training_rows": 43565,
+  "validation_rows": 5445,
+  "validation_draws": 4096,
+  "steps": 4400,
+  "batch_size": 512,
+  "best_validation_eps_mse": 0.3928152620792389,
+  "best_step": 3200,
+  "chronological_validation": [
+    {
+      "step": 400,
+      "validation_eps_mse": 0.40872910618782043
+    },
+    {
+      "step": 800,
+      "validation_eps_mse": 0.3986527621746063
+    },
+    {
+      "step": 1200,
+      "validation_eps_mse": 0.3960275948047638
+    },
+    {
+      "step": 1600,
+      "validation_eps_mse": 0.3941478133201599
+    },
+    {
+      "step": 2000,
+      "validation_eps_mse": 0.39291518926620483
+    },
+    {
+      "step": 2400,
+      "validation_eps_mse": 0.3940836489200592
+    },
+    {
+      "step": 2800,
+      "validation_eps_mse": 0.39293351769447327
+    },
+    {
+      "step": 3200,
+      "validation_eps_mse": 0.3928152620792389
+    },
+    {
+      "step": 3600,
+      "validation_eps_mse": 0.3941256105899811
+    },
+    {
+      "step": 4000,
+      "validation_eps_mse": 0.39440006017684937
+    },
+    {
+      "step": 4400,
+      "validation_eps_mse": 0.39552170038223267
+    }
+  ],
+  "seed": 20261205,
+  "device": "cuda",
+  "torch_version": "2.10.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "train_seconds": 14.715625499986345,
+  "input_dimension": 7,
+  "condition_range": [
+    4.8595290184021,
+    16.698593139648438
+  ],
+  "train_noise_steps": 128,
+  "sampling_steps": 40,
+  "condition_dropout": 0.12,
+  "guidance": 1.3,
+  "balanced_log_power_bins": 32,
+  "optional_row_weights": false,
+  "selection": "minimum fixed-panel, condition-bin-balanced validation noise prediction MSE",
+  "max_epochs": 100,
+  "max_steps": 8509,
+  "patience_checks": 6,
+  "min_delta": 0.0001,
+  "stop_reason": "patience"
+}

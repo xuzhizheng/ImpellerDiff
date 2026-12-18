@@ -1,0 +1,129 @@
+{
+  "training_rows": 75034,
+  "validation_rows": 5308,
+  "validation_draws": 4096,
+  "steps": 9600,
+  "batch_size": 512,
+  "best_validation_eps_mse": 0.4443756937980652,
+  "best_step": 7200,
+  "chronological_validation": [
+    {
+      "step": 400,
+      "validation_eps_mse": 0.46006983518600464
+    },
+    {
+      "step": 800,
+      "validation_eps_mse": 0.45106446743011475
+    },
+    {
+      "step": 1200,
+      "validation_eps_mse": 0.45141443610191345
+    },
+    {
+      "step": 1600,
+      "validation_eps_mse": 0.44775351881980896
+    },
+    {
+      "step": 2000,
+      "validation_eps_mse": 0.44797462224960327
+    },
+    {
+      "step": 2400,
+      "validation_eps_mse": 0.44646716117858887
+    },
+    {
+      "step": 2800,
+      "validation_eps_mse": 0.44605082273483276
+    },
+    {
+      "step": 3200,
+      "validation_eps_mse": 0.4459487795829773
+    },
+    {
+      "step": 3600,
+      "validation_eps_mse": 0.4452972412109375
+    },
+    {
+      "step": 4000,
+      "validation_eps_mse": 0.44531530141830444
+    },
+    {
+      "step": 4400,
+      "validation_eps_mse": 0.445474237203598
+    },
+    {
+      "step": 4800,
+      "validation_eps_mse": 0.4449256658554077
+    },
+    {
+      "step": 5200,
+      "validation_eps_mse": 0.4452584981918335
+    },
+    {
+      "step": 5600,
+      "validation_eps_mse": 0.44591420888900757
+    },
+    {
+      "step": 6000,
+      "validation_eps_mse": 0.4455285966396332
+    },
+    {
+      "step": 6400,
+      "validation_eps_mse": 0.44475457072257996
+    },
+    {
+      "step": 6800,
+      "validation_eps_mse": 0.44482263922691345
+    },
+    {
+      "step": 7200,
+      "validation_eps_mse": 0.4443756937980652
+    },
+    {
+      "step": 7600,
+      "validation_eps_mse": 0.44511088728904724
+    },
+    {
+      "step": 8000,
+      "validation_eps_mse": 0.44511890411376953
+    },
+    {
+      "step": 8400,
+      "validation_eps_mse": 0.44506335258483887
+    },
+    {
+      "step": 8800,
+      "validation_eps_mse": 0.4448356032371521
+    },
+    {
+      "step": 9200,
+      "validation_eps_mse": 0.44504213333129883
+    },
+    {
+      "step": 9600,
+      "validation_eps_mse": 0.4449276924133301
+    }
+  ],
+  "seed": 20261205,
+  "device": "cuda",
+  "torch_version": "2.10.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "train_seconds": 28.966907800000627,
+  "input_dimension": 6,
+  "condition_range": [
+    4.789392948150635,
+    16.693401336669922
+  ],
+  "train_noise_steps": 128,
+  "sampling_steps": 40,
+  "condition_dropout": 0.12,
+  "guidance": 1.3,
+  "balanced_log_power_bins": 32,
+  "optional_row_weights": true,
+  "selection": "minimum fixed-panel, condition-bin-balanced validation noise prediction MSE",
+  "max_epochs": 100,
+  "max_steps": 14656,
+  "patience_checks": 6,
+  "min_delta": 0.0001,
+  "stop_reason": "patience"
+}

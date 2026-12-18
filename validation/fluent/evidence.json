@@ -1,0 +1,1209 @@
+{
+  "selected": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+  ],
+  "solver": "Ansys Fluent 2026 R1",
+  "criterion": "Post hoc power interval [0.90, 1.10] relative to target for the five representative designs.",
+  "qualified_sources": {
+    "S1_minus": {
+      "slot": "S1_minus",
+      "case": "S1",
+      "speed": "minus",
+      "state": "qualified",
+      "target": 0.0100723696852002,
+      "power": 0.010718131736120809,
+      "hit": true,
+      "iteration": 6800,
+      "operation": {
+        "case": "S1",
+        "speed": "minus",
+        "T_D": 3.074074149131775,
+        "Re": 3.8949967017024543,
+        "rpm": 24.538302321297362,
+        "tank_m": 0.3,
+        "D_m": 0.09759035906298175,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 0.0006055003058378753
+      },
+      "files": {
+        "case": {
+          "sha256": "29094a7edb76b70ad2fcba0ee990f4a90ee0b8fcaf311d84238871946e0f895a",
+          "bytes": 71535818
+        },
+        "data": {
+          "sha256": "2c0232f88524d6d9aad974a1faf9e1939580133d1172e11c354029123166ae32",
+          "bytes": 289502542
+        }
+      },
+      "residuals": [
+        2.8382898081388493e-06,
+        1.1810082478313362e-07,
+        1.1845095588859352e-07,
+        4.763952760130338e-08
+      ],
+      "torque_balance": 0.017701377507417876,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "c18e00a31dbf71dddfd6dfcb09767962e972b5ffb5c4f0f0d1e401df3f40c2ce",
+      "iteration_record_sha256": "0c73659510067e82986ce4f812f69dcbc11cc195d29679c123c75b93380eea90",
+      "independent_review_sha256": "65cfb18edd606b1ba63d7f486255250ca800f3a76c191f7ad447203367a1f8bd",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 17.70128211791626,
+        "signed_source_rotor_torque": 0.010262499792163714,
+        "stationary_torque": -0.010080839409172832,
+        "relative_drift": 0.00017924433054513522,
+        "relative_std": 5.085429252250818e-05,
+        "relative_angular_imbalance": 0.01770137750741737,
+        "cell_l1_over_gross": 6.773914381464762e-11,
+        "saved_wall_torque_z": [
+          0.010261618402174013,
+          -0.010084207622341187
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S1_nominal": {
+      "slot": "S1_nominal",
+      "case": "S1",
+      "speed": "nominal",
+      "state": "qualified",
+      "target": 0.0100723696852002,
+      "power": 0.010939763473927194,
+      "hit": true,
+      "iteration": 6800,
+      "operation": {
+        "case": "S1",
+        "speed": "nominal",
+        "T_D": 3.074074149131775,
+        "Re": 3.934340102729752,
+        "rpm": 24.786163960906425,
+        "tank_m": 0.3,
+        "D_m": 0.09759035906298175,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 0.0006240347623133438
+      },
+      "files": {
+        "case": {
+          "sha256": "57a29444dd983df2ed6feba1abe97a22fc4aee42cbe68f3ab516d4f90ff56898",
+          "bytes": 71535823
+        },
+        "data": {
+          "sha256": "60f1d44a7743866870d467243e252cffabc1d2eacfcf3a05e08395cff4fe8c25",
+          "bytes": 289509705
+        }
+      },
+      "residuals": [
+        2.8421020184612253e-06,
+        1.1797427051500986e-07,
+        1.1832980172793139e-07,
+        4.794952437688976e-08
+      ],
+      "torque_balance": 0.017646881269472052,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "c18e00a31dbf71dddfd6dfcb09767962e972b5ffb5c4f0f0d1e401df3f40c2ce",
+      "cells": 3660860,
+      "rotor_plane_z_mm": 112.96014107993584,
+      "axial_plane_y_mm": 0.0519,
+      "section_source": "verified 3-design cache",
+      "iteration_record_sha256": "fef21b00e77ce96a513818a515995a657135d977c9f0aaf07658aed08bef5e4c",
+      "independent_review_sha256": "ddacc3cd01021fd4a949272672d28c6777a41b71014d3ff9eb61d71869a72345",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 17.53069561921946,
+        "signed_source_rotor_torque": 0.01016360052058779,
+        "stationary_torque": -0.009984244668930633,
+        "relative_drift": 0.0001787454202220556,
+        "relative_std": 5.071102828340399e-05,
+        "relative_angular_imbalance": 0.017646881269472055,
+        "cell_l1_over_gross": 6.79214793523012e-11,
+        "saved_wall_torque_z": [
+          0.010162730467801731,
+          -0.009987581794471345
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S1_plus": {
+      "slot": "S1_plus",
+      "case": "S1",
+      "speed": "plus",
+      "state": "qualified",
+      "target": 0.0100723696852002,
+      "power": 0.011163745253608135,
+      "hit": false,
+      "iteration": 6800,
+      "operation": {
+        "case": "S1",
+        "speed": "plus",
+        "T_D": 3.074074149131775,
+        "Re": 3.9736835037570497,
+        "rpm": 25.034025600515488,
+        "tank_m": 0.3,
+        "D_m": 0.09759035906298175,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 0.0006429436396462005
+      },
+      "files": {
+        "case": {
+          "sha256": "ceaab1612d36d608774ffc63dc7d6bc8cc6f536d7db13a6a8081df9791f81d96",
+          "bytes": 71536376
+        },
+        "data": {
+          "sha256": "81094ba01404dc8076cd01f5745f73aa4631972090bf28a1eeab442ae30f6a41",
+          "bytes": 289516088
+        }
+      },
+      "residuals": [
+        2.844505639918629e-06,
+        1.1780502568682151e-07,
+        1.1815545375402361e-07,
+        4.823123707109111e-08
+      ],
+      "torque_balance": 0.017582364713077833,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "c18e00a31dbf71dddfd6dfcb09767962e972b5ffb5c4f0f0d1e401df3f40c2ce",
+      "iteration_record_sha256": "beda9e59274a39f4df84e5300c6de7f8eec90670269665c75800d396869d9d93",
+      "independent_review_sha256": "ecae2a43c889800198a9de80608b06a852876606f7a10e83f884e199eae3cd9f",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 17.363489682783595,
+        "signed_source_rotor_torque": 0.01006666116464222,
+        "stationary_torque": -0.009889665456602501,
+        "relative_drift": 0.00017816225774300038,
+        "relative_std": 5.054716070578563e-05,
+        "relative_angular_imbalance": 0.017582364713078006,
+        "cell_l1_over_gross": 6.867741545362635e-11,
+        "saved_wall_torque_z": [
+          0.010065801735165966,
+          -0.009892970977279206
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S2_minus": {
+      "slot": "S2_minus",
+      "case": "S2",
+      "speed": "minus",
+      "state": "qualified",
+      "target": 0.1076564863320358,
+      "power": 0.11140780541161771,
+      "hit": true,
+      "iteration": 5200,
+      "operation": {
+        "case": "S2",
+        "speed": "minus",
+        "T_D": 3.004071831703186,
+        "Re": 11.480928598010983,
+        "rpm": 69.07269212535816,
+        "tank_m": 0.3,
+        "D_m": 0.09986445624701065,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 0.015153749586990149
+      },
+      "files": {
+        "case": {
+          "sha256": "64afbe1447e1d8c7337de99e8359526bab3e08ef409bd8a5d561e189e2b78b8e",
+          "bytes": 76058808
+        },
+        "data": {
+          "sha256": "2aca44d55b08340ae28f29855e8679104e0f267177a69df40da17042f19ceb3e",
+          "bytes": 307554919
+        }
+      },
+      "residuals": [
+        1.4025300700703589e-05,
+        2.6568912618187507e-07,
+        2.651992976297452e-07,
+        2.240641568719596e-07
+      ],
+      "torque_balance": 0.013364914590049688,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "b8080dc175c62d28e5c0e44343d67e77f7f2638ec559c82b2b0916cc6a349883",
+      "iteration_record_sha256": "57b31ba3e421fce7d26fa4081f7cf3e675c594bb04ba26e0a39ccc27947077e0",
+      "independent_review_sha256": "846cb6d5509c0ba989f76bba5fb90ee4fb5551d69d6a8bcd568daa68f5e5d0fa",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 7.351830962500789,
+        "signed_source_rotor_torque": 0.004782600217452056,
+        "stationary_torque": -0.004718681174027457,
+        "relative_drift": 0.00016107146116543187,
+        "relative_std": 4.5358207954179404e-05,
+        "relative_angular_imbalance": 0.01336491459004951,
+        "cell_l1_over_gross": 6.791066855229654e-10,
+        "saved_wall_torque_z": [
+          0.0047822368283857815,
+          -0.004723039079094731
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S2_nominal": {
+      "slot": "S2_nominal",
+      "case": "S2",
+      "speed": "nominal",
+      "state": "qualified",
+      "target": 0.1076564863320358,
+      "power": 0.1139433096576005,
+      "hit": true,
+      "iteration": 5200,
+      "operation": {
+        "case": "S2",
+        "speed": "nominal",
+        "T_D": 3.004071831703186,
+        "Re": 11.596897573748468,
+        "rpm": 69.77039608622036,
+        "tank_m": 0.3,
+        "D_m": 0.09986445624701065,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 0.015617608167163056
+      },
+      "files": {
+        "case": {
+          "sha256": "63817c486094a072f529e5bb225e4376f36755c00eb520995088ad7efcf4e33c",
+          "bytes": 76057521
+        },
+        "data": {
+          "sha256": "ba8b3345a88a14d4f9ae4df8cc81b91bba0b3cceaea5225caa678e03b6eb64e1",
+          "bytes": 307554745
+        }
+      },
+      "residuals": [
+        1.4964243796861316e-05,
+        2.660646908670902e-07,
+        2.6601374281672797e-07,
+        2.2562548930503007e-07
+      ],
+      "torque_balance": 0.013090915558437794,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "b8080dc175c62d28e5c0e44343d67e77f7f2638ec559c82b2b0916cc6a349883",
+      "cells": 3892742,
+      "rotor_plane_z_mm": 91.45756558523512,
+      "axial_plane_y_mm": 0.0519,
+      "section_source": "verified 3-design cache",
+      "iteration_record_sha256": "a45a1b4d229128d2551494d0addcc16f77740d248ae3919cabc31109f01d5a80",
+      "independent_review_sha256": "299bc6d8b76c9e31c52f09d0f33df96b3de01792016010680b9576ab39ff0890",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 7.295823306488956,
+        "signed_source_rotor_torque": 0.00474616545321612,
+        "stationary_torque": -0.004684033802041692,
+        "relative_drift": 0.00015578928768790172,
+        "relative_std": 4.385848161410476e-05,
+        "relative_angular_imbalance": 0.013090915558437976,
+        "cell_l1_over_gross": 7.406912973216021e-10,
+        "saved_wall_torque_z": [
+          0.00474581681615163,
+          -0.004688417328489853
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S2_plus": {
+      "slot": "S2_plus",
+      "case": "S2",
+      "speed": "plus",
+      "state": "qualified",
+      "target": 0.1076564863320358,
+      "power": 0.1165111721236345,
+      "hit": true,
+      "iteration": 5200,
+      "operation": {
+        "case": "S2",
+        "speed": "plus",
+        "T_D": 3.004071831703186,
+        "Re": 11.712866549485952,
+        "rpm": 70.46810004708256,
+        "tank_m": 0.3,
+        "D_m": 0.09986445624701065,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 0.01609083731223626
+      },
+      "files": {
+        "case": {
+          "sha256": "b7b30ea3edb4c3197922ff92372ba56e0c9bf1a85fa0a5f7d4baa005dac94ab3",
+          "bytes": 76058947
+        },
+        "data": {
+          "sha256": "cf11386c8f0eb22b24c4c9d454133a821732f0c50c6d44323c1f754c74c88dc7",
+          "bytes": 307554443
+        }
+      },
+      "residuals": [
+        1.573803490904667e-05,
+        2.634874006001771e-07,
+        2.640055020104853e-07,
+        2.2518735063766362e-07
+      ],
+      "torque_balance": 0.012207358477372615,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "b8080dc175c62d28e5c0e44343d67e77f7f2638ec559c82b2b0916cc6a349883",
+      "iteration_record_sha256": "8c7ca95302b903e160c05bc38781c5039e70c52686d125bd63ae74eb97c8c6d8",
+      "independent_review_sha256": "fbf96c189c0d565010a464e504222a69a34c4d0125599e4ac7bb3dddc5bfd7e7",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 7.240839607211347,
+        "signed_source_rotor_torque": 0.004710396805451678,
+        "stationary_torque": -0.004652895303076859,
+        "relative_drift": 0.00014879744004542416,
+        "relative_std": 4.1885711014000256e-05,
+        "relative_angular_imbalance": 0.012207358477372431,
+        "cell_l1_over_gross": 7.852111912474864e-10,
+        "saved_wall_torque_z": [
+          0.00471006648963258,
+          -0.004657331376019279
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S3_minus": {
+      "slot": "S3_minus",
+      "case": "S3",
+      "speed": "minus",
+      "state": "qualified",
+      "target": 1.15066458158197,
+      "power": 1.1685128263711222,
+      "hit": true,
+      "iteration": 4800,
+      "operation": {
+        "case": "S3",
+        "speed": "minus",
+        "T_D": 2.518404185771942,
+        "Re": 33.14779374004265,
+        "rpm": 140.15681951231457,
+        "tank_m": 0.3,
+        "D_m": 0.11912305486739964,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 0.3057511232690359
+      },
+      "files": {
+        "case": {
+          "sha256": "d2fc0df90dfc3b059d5a9b039da7e19bf616c0455bb45ce9a2f7cfd5aeb76262",
+          "bytes": 84913076
+        },
+        "data": {
+          "sha256": "ade717f2098b6c6ef9459234708c889090d801a4552abccf6b83ff2eb1dcf5c9",
+          "bytes": 343782918
+        }
+      },
+      "residuals": [
+        6.119100601670173e-06,
+        2.547104311229682e-07,
+        2.393624371052179e-07,
+        1.402602659563794e-07
+      ],
+      "torque_balance": 0.01869628503616143,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "6841e070538401b2d2307c78bb12992bbf68ac62b62563f931e51907b9e93e30",
+      "iteration_record_sha256": "a35d0bb445dc18eab41305adbb0fad1fefaa16b38cdb4bbe93680ba60db89bb3",
+      "independent_review_sha256": "b5918db43f7e310b7e708bcd8db4e5243a5978935637310caf5e94a5ff329c80",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 3.8217777055979174,
+        "signed_source_rotor_torque": 0.006004244815390632,
+        "stationary_torque": -0.005891987742895196,
+        "relative_drift": 0.00025184449952763956,
+        "relative_std": 7.161480946369079e-05,
+        "relative_angular_imbalance": 0.018696285036161147,
+        "cell_l1_over_gross": 4.818976489270539e-10,
+        "saved_wall_torque_z": [
+          0.006003519713357821,
+          -0.005893743490383244
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S3_nominal": {
+      "slot": "S3_nominal",
+      "case": "S3",
+      "speed": "nominal",
+      "state": "qualified",
+      "target": 1.15066458158197,
+      "power": 1.1996012598162404,
+      "hit": true,
+      "iteration": 4800,
+      "operation": {
+        "case": "S3",
+        "speed": "nominal",
+        "T_D": 2.518404185771942,
+        "Re": 33.48261993943702,
+        "rpm": 141.57254496193391,
+        "tank_m": 0.3,
+        "D_m": 0.11912305486739964,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 0.31511021166571956
+      },
+      "files": {
+        "case": {
+          "sha256": "c765f076c685fde874c83765813973fb69f89e5edee75cff8bc6f9b907c2bc92",
+          "bytes": 84912519
+        },
+        "data": {
+          "sha256": "371de82469519ca817c160017081f20faa6d2830294c9b68ccc4282919812eac",
+          "bytes": 343789980
+        }
+      },
+      "residuals": [
+        6.3238348446084925e-06,
+        2.587207251361651e-07,
+        2.418380565158309e-07,
+        1.3810000009779676e-07
+      ],
+      "torque_balance": 0.01898612175762869,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "6841e070538401b2d2307c78bb12992bbf68ac62b62563f931e51907b9e93e30",
+      "cells": 4351709,
+      "rotor_plane_z_mm": 95.73213868766062,
+      "axial_plane_y_mm": 0.0519,
+      "section_source": "verified 3-design cache",
+      "iteration_record_sha256": "5f4d7940d7a4b117d5c526ea3466826af9af795bc7085bad45413df5ed980415",
+      "independent_review_sha256": "12ed5decd3ce512f651b8959ab86e0db2a7d33ee0e55e36378f92b37b6ec2002",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 3.8069260068563606,
+        "signed_source_rotor_torque": 0.005980911894944182,
+        "stationary_torque": -0.005867357573485123,
+        "relative_drift": 0.0002523713076204061,
+        "relative_std": 7.177352929710763e-05,
+        "relative_angular_imbalance": 0.018986121757628545,
+        "cell_l1_over_gross": 5.673913887623965e-10,
+        "saved_wall_torque_z": [
+          0.005980196295045401,
+          -0.005869116614924874
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S3_plus": {
+      "slot": "S3_plus",
+      "case": "S3",
+      "speed": "plus",
+      "state": "qualified",
+      "target": 1.15066458158197,
+      "power": 1.2312263472546356,
+      "hit": true,
+      "iteration": 4800,
+      "operation": {
+        "case": "S3",
+        "speed": "plus",
+        "T_D": 2.518404185771942,
+        "Re": 33.81744613883139,
+        "rpm": 142.98827041155326,
+        "tank_m": 0.3,
+        "D_m": 0.11912305486739964,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 0.32465836618940247
+      },
+      "files": {
+        "case": {
+          "sha256": "4874cf74efdc9f675bfc033975d44368ae5b7a403a937e7634833be867648c3d",
+          "bytes": 84912512
+        },
+        "data": {
+          "sha256": "b1f0a1dd03c426039c9df85bb149e0cae41a3e7f4b00691bf806a08759531118",
+          "bytes": 343788840
+        }
+      },
+      "residuals": [
+        6.665991869110934e-06,
+        2.620241405753014e-07,
+        2.4514602301470075e-07,
+        1.3762938572794548e-07
+      ],
+      "torque_balance": 0.019275801568655677,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "6841e070538401b2d2307c78bb12992bbf68ac62b62563f931e51907b9e93e30",
+      "iteration_record_sha256": "f941fc3d292b1bd1ddc280dddd6928f418b81148e42252900e112bad3c667959",
+      "independent_review_sha256": "3a9b56f63523d2841bf3a1f982df7124b73aa8c695f0556bd96de7947e27ed54",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 3.792375233405661,
+        "signed_source_rotor_torque": 0.005958051746400399,
+        "stationary_torque": -0.005843205523201003,
+        "relative_drift": 0.0002524073773934424,
+        "relative_std": 7.161247255242534e-05,
+        "relative_angular_imbalance": 0.019275801568655535,
+        "cell_l1_over_gross": 6.17342301607724e-10,
+        "saved_wall_torque_z": [
+          0.005957330754550551,
+          -0.005844965809707352
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S4_minus": {
+      "slot": "S4_minus",
+      "case": "S4",
+      "speed": "minus",
+      "state": "qualified",
+      "target": 9.146263759595666,
+      "power": 9.29051911979706,
+      "hit": true,
+      "iteration": 73200,
+      "operation": {
+        "case": "S4",
+        "speed": "minus",
+        "T_D": 2.863477110862732,
+        "Re": 70.69838311076562,
+        "rpm": 386.46098309358575,
+        "tank_m": 0.3,
+        "D_m": 0.10476773111331542,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 3.3728801204856484
+      },
+      "files": {
+        "case": {
+          "sha256": "cab4ef07fad18508acfcdf13e74fc1e13bddbd6a99673192df804b533c842982",
+          "bytes": 76432956
+        },
+        "data": {
+          "sha256": "505788910ffe743d293926eb03771921bb88af9712b74ab86afa2352d2f1fea6",
+          "bytes": 309927263
+        }
+      },
+      "residuals": [
+        5.494992992099527e-05,
+        5.578031768497041e-08,
+        5.7949871090530803e-08,
+        8.015224260355626e-08
+      ],
+      "torque_balance": 0.009193428517427549,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "b7d1ba9329129a9ddcc649f03681cd7437895f4a6f18622f342f268c115a1434",
+      "iteration_record_sha256": "908f4f0fcfcfa769ebff6044694f11e55840c24aea2837be4f002de19faf1a0d",
+      "independent_review_sha256": "4fa25b0e01060a9ebc424e1ee2e3ccf8a4c5fc3dc75397f11de5e3f57b852801",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 2.75447652686196,
+        "signed_source_rotor_torque": 0.002277144695669653,
+        "stationary_torque": -0.002298079462653131,
+        "relative_drift": 1.5660205521711308e-08,
+        "relative_std": 2.042780734064805e-06,
+        "relative_angular_imbalance": 0.009193428517427356,
+        "cell_l1_over_gross": 3.5942751633439505e-09,
+        "saved_wall_torque_z": [
+          0.00227714934734234,
+          -0.0022980705793838254
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S4_nominal": {
+      "slot": "S4_nominal",
+      "case": "S4",
+      "speed": "nominal",
+      "state": "qualified",
+      "target": 9.146263759595666,
+      "power": 9.54629204013855,
+      "hit": true,
+      "iteration": 10200,
+      "operation": {
+        "case": "S4",
+        "speed": "nominal",
+        "T_D": 2.863477110862732,
+        "Re": 71.41250819269254,
+        "rpm": 390.36462938746035,
+        "tank_m": 0.3,
+        "D_m": 0.10476773111331542,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 3.4761244940844525
+      },
+      "files": {
+        "case": {
+          "sha256": "cf36dabcb3f80c1b82ca387db56c9f8f17d5004d9e49fed95b872414f1b76a68",
+          "bytes": 76430941
+        },
+        "data": {
+          "sha256": "dccf8f39d8de7e01a55ee4a468a1c159b314bc7df02569a51f56d47a945e8514",
+          "bytes": 309932727
+        }
+      },
+      "residuals": [
+        6.247187852160867e-05,
+        7.912078362373267e-08,
+        8.280615827955425e-08,
+        9.98547526839928e-08
+      ],
+      "torque_balance": 0.0075251558497986286,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "b7d1ba9329129a9ddcc649f03681cd7437895f4a6f18622f342f268c115a1434",
+      "section_source": "new extraction from nominal HDF5 pair",
+      "cells": 3923927,
+      "axial_plane_y_mm": 0.0519,
+      "rotor_plane_z_mm": 106.55700827034137,
+      "shear_faces": 33637,
+      "vorticity_min": -246.5890611729369,
+      "vorticity_max": 674.1052394999244,
+      "iteration_record_sha256": "0893a00ae745e88ba131eb3a8dc997c321b2497937df9d2b98453a494656a8bf",
+      "independent_review_sha256": "eba31645d7c662cc67e95cf1472fe984c3a3759ef8374b0fca9d61988000f1d5",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 2.7462457275002943,
+        "signed_source_rotor_torque": 0.0022703402372091226,
+        "stationary_torque": -0.00228742490132619,
+        "relative_drift": 2.3166866699012045e-06,
+        "relative_std": 2.1890622706497057e-06,
+        "relative_angular_imbalance": 0.00752515584979863,
+        "cell_l1_over_gross": 3.967854067473138e-09,
+        "saved_wall_torque_z": [
+          0.0022703424184577405,
+          -0.00228746866098907
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S4_plus": {
+      "slot": "S4_plus",
+      "case": "S4",
+      "speed": "plus",
+      "state": "qualified",
+      "target": 9.146263759595666,
+      "power": 9.809027256895696,
+      "hit": true,
+      "iteration": 7200,
+      "operation": {
+        "case": "S4",
+        "speed": "plus",
+        "T_D": 2.863477110862732,
+        "Re": 72.12663327461946,
+        "rpm": 394.26827568133496,
+        "tank_m": 0.3,
+        "D_m": 0.10476773111331542,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 3.581454542379705
+      },
+      "files": {
+        "case": {
+          "sha256": "598952fe388eb855666f0d2afc8469c7171bcf310366fefc683122e888c20dd0",
+          "bytes": 76432207
+        },
+        "data": {
+          "sha256": "075893a1f12cc8fb901307e7969763acb2023cd2cc26df903fb49e2b8324644f",
+          "bytes": 309957143
+        }
+      },
+      "residuals": [
+        6.672085224380645e-05,
+        1.7312501404239732e-07,
+        1.7722096168494286e-07,
+        1.617996555497968e-07
+      ],
+      "torque_balance": 0.000501022505622461,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "b7d1ba9329129a9ddcc649f03681cd7437895f4a6f18622f342f268c115a1434",
+      "iteration_record_sha256": "d18c337b0a6a040baa926b2eaf521c3382539930866d4969ee3b23ef5dc27728",
+      "independent_review_sha256": "f850b420a40b665f2be05ee2a214f7380d099ca424b3200b86ca0e5635494cd1",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 2.738838966354175,
+        "signed_source_rotor_torque": 0.0022642170168108012,
+        "stationary_torque": -0.002265351440493836,
+        "relative_drift": 1.0564387390056386e-05,
+        "relative_std": 3.3903085158163395e-06,
+        "relative_angular_imbalance": 0.0005010225056220778,
+        "cell_l1_over_gross": 4.101230358090509e-09,
+        "saved_wall_torque_z": [
+          0.0022642091812723466,
+          -0.0022655843946032157
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S5_minus": {
+      "slot": "S5_minus",
+      "case": "S5",
+      "speed": "minus",
+      "state": "qualified",
+      "target": 29.901845514945443,
+      "power": 29.530473721134936,
+      "hit": true,
+      "iteration": 7800,
+      "operation": {
+        "case": "S5",
+        "speed": "minus",
+        "T_D": 3.1728174686431885,
+        "Re": 91.9385251836402,
+        "rpm": 617.016033692437,
+        "tank_m": 0.3,
+        "D_m": 0.09455318591910389,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 8.218951764796069
+      },
+      "files": {
+        "case": {
+          "sha256": "d23274213b200b25b8b2288dba50d23be2ca026471be5dc5f585986e181cab4f",
+          "bytes": 75927855
+        },
+        "data": {
+          "sha256": "793f82dbf62b7380bd529cab6de7a8c46d3206d2cd306d3236bda00756965b61",
+          "bytes": 307876939
+        }
+      },
+      "residuals": [
+        8.493372608248013e-05,
+        2.073058285450415e-07,
+        2.3583901539185703e-07,
+        1.677349519222698e-07
+      ],
+      "torque_balance": 0.014315848678973094,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "d7296d943d9730d3eee21013236247be58ff2837fa33813dfaa2a98dd86d402b",
+      "iteration_record_sha256": "25c148769fb9aa9b4501357f474a66025a7701a4382a80e5c3fec3178bb4a7ce",
+      "independent_review_sha256": "4a59bd55c9488c0ba2df9d94f160f5d3e41aa3037aaefd7c6b7e430d216afb1c",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 3.592973236273477,
+        "signed_source_rotor_torque": 0.001778478723624368,
+        "stationary_torque": -0.001753018291338188,
+        "relative_drift": 1.6802323748419352e-05,
+        "relative_std": 4.8060029398550586e-06,
+        "relative_angular_imbalance": 0.014315848678973215,
+        "cell_l1_over_gross": 4.440485092275921e-09,
+        "saved_wall_torque_z": [
+          0.0017784643848513233,
+          -0.0017530136722124633
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S5_nominal": {
+      "slot": "S5_nominal",
+      "case": "S5",
+      "speed": "nominal",
+      "state": "qualified",
+      "target": 29.901845514945443,
+      "power": 30.369544084297548,
+      "hit": true,
+      "iteration": 9600,
+      "operation": {
+        "case": "S5",
+        "speed": "nominal",
+        "T_D": 3.1728174686431885,
+        "Re": 92.86719715519212,
+        "rpm": 623.2485188812494,
+        "tank_m": 0.3,
+        "D_m": 0.09455318591910389,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 8.470535128652164
+      },
+      "files": {
+        "case": {
+          "sha256": "c6f49a011442bdf49a1e8b933aa8dde87d209e7a653639b3cbb8f6499f1a57ca",
+          "bytes": 75926574
+        },
+        "data": {
+          "sha256": "d4029c685a2ae0ecf6d5cbe2513b55a854da77d01235f1ec8ef81c56f9ac695b",
+          "bytes": 307871193
+        }
+      },
+      "residuals": [
+        8.235271501254833e-05,
+        1.4731078679496748e-07,
+        1.767252931442971e-07,
+        1.3129341412549397e-07
+      ],
+      "torque_balance": 0.010417289096735602,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": true,
+      "native_exit": 0,
+      "files_verified_against_review": true,
+      "mesh_sha256": "d7296d943d9730d3eee21013236247be58ff2837fa33813dfaa2a98dd86d402b",
+      "section_source": "new extraction from nominal HDF5 pair",
+      "cells": 3870074,
+      "axial_plane_y_mm": 0.0519,
+      "rotor_plane_z_mm": 95.59942189157843,
+      "shear_faces": 52288,
+      "vorticity_min": -567.9065342839224,
+      "vorticity_max": 1236.149351433363,
+      "iteration_record_sha256": "2737e72f4a05485df2c40db324292cc58c30f4d9934fff7f785078040cdf740f",
+      "independent_review_sha256": "072e021fef1d025a6d3197e637dab03e82f0cf43e4df9b1dec53fcf624ae421b",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 3.5853158771009035,
+        "signed_source_rotor_torque": 0.0017746884225360979,
+        "stationary_torque": -0.001756200980181909,
+        "relative_drift": 7.222247287894584e-06,
+        "relative_std": 2.041421522531591e-06,
+        "relative_angular_imbalance": 0.010417289096735966,
+        "cell_l1_over_gross": 4.681644010856043e-09,
+        "saved_wall_torque_z": [
+          0.0017746822728972626,
+          -0.0017563259978874432
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    },
+    "S5_plus": {
+      "slot": "S5_plus",
+      "case": "S5",
+      "speed": "plus",
+      "state": "qualified",
+      "target": 29.901845514945443,
+      "power": 31.227414542623173,
+      "hit": true,
+      "iteration": 38000,
+      "operation": {
+        "case": "S5",
+        "speed": "plus",
+        "T_D": 3.1728174686431885,
+        "Re": 93.79586912674404,
+        "rpm": 629.4810040700619,
+        "tank_m": 0.3,
+        "D_m": 0.09455318591910389,
+        "rho_kg_m3": 1000.0,
+        "mu_Pa_s": 1.0,
+        "P_scale_W_per_Np": 8.727200813585451
+      },
+      "files": {
+        "case": {
+          "sha256": "51d520e0f4285eb7ca33846251adc03e4bf5e7c8e2e0b42ffdc2aaa782eee910",
+          "bytes": 75926392
+        },
+        "data": {
+          "sha256": "eebef37626eee85226096e638a1d97eb7d9aac782b824a939c5d44dc7b44a4b4",
+          "bytes": 307887906
+        }
+      },
+      "residuals": [
+        8.259074406798246e-05,
+        1.1429477925934039e-07,
+        1.4634173057738514e-07,
+        1.1646529973403092e-07
+      ],
+      "torque_balance": 0.007813364792032118,
+      "native_checks": {
+        "sign": true,
+        "continuity": true,
+        "momentum": true,
+        "drift": true,
+        "noise": true,
+        "angular_balance": true
+      },
+      "shutdown_clean": false,
+      "native_exit": 3221225477,
+      "files_verified_against_review": true,
+      "mesh_sha256": "d7296d943d9730d3eee21013236247be58ff2837fa33813dfaa2a98dd86d402b",
+      "iteration_record_sha256": "13b4c772498eab5f01b149418962956e5ed46d88713ece98cb56c5c45b6a920f",
+      "independent_review_sha256": "9eb8e2717cf3caf132f0c2bbc29173d3e1b1891e4dc100f30fe76e8168401c92",
+      "review": {
+        "calculation_complete": true,
+        "saved_checkpoint_usable": true,
+        "numerical_accepted": true,
+        "Np": 3.578170734196022,
+        "signed_source_rotor_torque": 0.0017711516623661926,
+        "stationary_torque": -0.0017573130083261119,
+        "relative_drift": 7.005979373508446e-09,
+        "relative_std": 5.972970963775593e-08,
+        "relative_angular_imbalance": 0.007813364792031874,
+        "cell_l1_over_gross": 4.731615764748727e-09,
+        "saved_wall_torque_z": [
+          0.0017711518718108458,
+          -0.0017571459408889174
+        ],
+        "checks": {
+          "sign": true,
+          "continuity": true,
+          "momentum": true,
+          "drift": true,
+          "noise": true,
+          "angular": true
+        }
+      }
+    }
+  },
+  "plot_input_sha256": {
+    "designs.json": "c226816a3e52176d8852a68f72c98493f875a0952c2c53b52500ae3a8aa9d1b0",
+    "power_15.csv": "a7565483c184b98d98a8da2c7bc12469e947dfee89ee5dffb2832a822269c22e",
+    "S1_sections.npz": "9d3f6f8de91105cc4c33bf267e7bd7465b3af9ce40ba311d1bffb80720f6f9d8",
+    "S1_step_projection.npz": "d4614800f0bd167613d9637b4cf11bb1e39f90690b77ced3a03ad320e7c7015e",
+    "S2_sections.npz": "a7900215c16fec6d92c58f6b4fe028023fa03a06a1644d8ca7071e7e23783756",
+    "S2_step_projection.npz": "c4b463eb91c523b7ff895e327cfd58b428e57d09f7fa807ae13a8a2c89c634e5",
+    "S3_sections.npz": "1ba102c10ab683d4750d529985789604291415e2951e62b3fb687a7045c028c2",
+    "S3_step_projection.npz": "b435858f190b1441d5c7727830df7bbc8f60f77e6d4fbfb8201c8ffc6c535df8",
+    "S4_sections.npz": "2d12ff56f19a0d5b2feb5cc21cda18254f76528c80cdac4ff95fdf17cdd38160",
+    "S4_step_projection.npz": "d0e1d62dd0d2eedd6910e9048a3ea6dd0fb6c40d0dc808cf5f9c9a94d531aec6",
+    "S5_sections.npz": "92c3bf875545e3f9883d1023999067614e214700519c638ed957348aed51cf39",
+    "S5_step_projection.npz": "c5b9aff3df1267658591bd964687a410f33fab7221040fbfb7297daf9c6b75b4",
+    "torque_history.csv": "70d4a678743589ab39f007bf07829c1820c741fc444ac1f2716184c10311fd9d"
+  }
+}

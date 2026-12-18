@@ -1,0 +1,12 @@
+* text=auto eol=lf
+/data/splits/** -text
+/results/** -text
+/models/** -text
+/validation/** -text
+/figures/** -text
+*.npz binary
+*.gz binary
+*.pt binary
+*.ubj binary
+*.pdf binary
+*.png binary

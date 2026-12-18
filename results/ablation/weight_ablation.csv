@@ -1,0 +1,13 @@
+fold,variant,slots,nominal,robust
+primary,weighted,10240,10235,10193
+primary,unweighted,10240,10211,10142
+angle_fold_1,weighted,10240,10230,8720
+angle_fold_1,unweighted,10240,10231,8671
+angle_fold_2,weighted,10240,10239,10199
+angle_fold_2,unweighted,10240,10224,10153
+angle_fold_3,weighted,10240,10231,10198
+angle_fold_3,unweighted,10240,10222,10175
+angle_fold_4,weighted,10240,10219,10191
+angle_fold_4,unweighted,10240,10217,10176
+angle_fold_5,weighted,10240,10236,10045
+angle_fold_5,unweighted,10240,10234,10028

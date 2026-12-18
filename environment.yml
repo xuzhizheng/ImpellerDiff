@@ -1,0 +1,24 @@
+name: impeller-dev
+channels:
+  - defaults
+variables:
+  PYTHONNOUSERSITE: "1"
+  PYTHONUTF8: "1"
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - numpy==2.3.5
+      - scipy==1.16.3
+      - pandas==2.3.3
+      - scikit-learn==1.7.2
+      - xgboost==3.4.1
+      - torch==2.10.0
+      - matplotlib==3.10.9
+      - threadpoolctl
+      - Pillow
+      - PyMuPDF==1.28.2
+      - cadquery==2.7.0
+      - cadquery-ocp==7.8.1.1.post1
+      - vtk==9.3.1
+      - nlopt==2.11.0

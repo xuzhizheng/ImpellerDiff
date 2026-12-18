@@ -1,0 +1,165 @@
+"""Command-line interface for inference, evaluation, training and visualization."""
+
+import argparse
+import json
+import os
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from .data import check_data, fetch
+from .paths import ABLATION, FLUENT, FOLDS, MODELS, RAW, RESULTS, ROOT, SPLITS
+
+
+def parser():
+    app = argparse.ArgumentParser(description=__doc__)
+    commands = app.add_subparsers(dest="command", required=True)
+    for name, description in {
+        "verify": "Check reference file hashes and study structure",
+        "models": "Replay the six forward predictors and load all comparison networks",
+        "tables": "Recompute the benchmark tables and CFD power comparisons",
+        "split": "Reconstruct grouped and buffered splits",
+        "theory": "Check the feasible-mass identity at 32 targets",
+        "train": "Fit and evaluate all models on six splits",
+        "analyze": "Estimate geometry and speed effects with the reference models",
+        "cad": "Construct the representative STEP solids and verify volumes",
+        "cfd": "Recalculate shaft power from the recorded torque and speed",
+        "fig2": "Plot mechanism and coverage analysis",
+        "fig3": "Plot and verify the CFD sections and operating points",
+        "supplement": "Draw the target and convergence figures",
+        "timing": "Benchmark generation and joint search on one CPU thread",
+        "timing-smoke": "Measure a single batch and request per method",
+    }.items():
+        commands.add_parser(name, help=description)
+    data = commands.add_parser(
+        "fetch-data", help="Download or import the SHA-256 verified mixer database"
+    )
+    data.add_argument("--source", type=Path, help="Path to an existing mixer_database_0-99999.txt")
+    predict = commands.add_parser("predict", help="Predict power at nominal and perturbed speeds")
+    predict.add_argument(
+        "--design",
+        type=float,
+        nargs=7,
+        required=True,
+        metavar=("T/D", "H/T", "T/C", "D/W", "E/W", "theta_rad", "Re"),
+    )
+    generate = commands.add_parser("generate", help="Generate candidates at a target power")
+    generate.add_argument("--target", type=float, required=True, help="Shaft power in watts")
+    generate.add_argument("--count", type=int, default=32)
+    generate.add_argument("--seed", type=int, default=103)
+    generate.add_argument("--device", choices=["cpu", "cuda", "auto"], default="cpu")
+    for cmd in (predict, generate):
+        cmd.add_argument("--fold", choices=FOLDS, default="primary")
+    return app
+
+
+def execute(args, dest):
+    cmd = args.command
+    if cmd in {"predict", "generate"}:
+        from .inference import generate, predict
+
+        if cmd == "predict":
+            table = predict(args.design, fold=args.fold)
+        else:
+            table = generate(
+                args.target, count=args.count, seed=args.seed, device=args.device, fold=args.fold
+            )
+        table.to_csv(dest / "predictions.csv", index=False)
+        print(table.head(5).to_string(index=False))
+        if cmd == "generate":
+            print(f"Three-speed surrogate hits: {table.robust_surrogate.sum()}/{len(table)}")
+    elif cmd in {"tables", "models", "timing", "timing-smoke", "cfd"}:
+        from experiments.analysis import metrics
+
+        if cmd == "cfd":
+            table = metrics.validate_flow(dest)
+            print(
+                f"Within the post hoc 10% interval: {table.check.sum()}/15 operating points, {table.groupby('case').check.all().sum()}/5 designs."
+            )
+        else:
+            getattr(metrics, cmd.replace("-", "_"))(dest)
+    elif cmd == "split":
+        import pandas as pd
+
+        from experiments.splits import build
+
+        build(dest / "splits", RAW)
+        for name in ("assignments", "exclusions", "audit", "coverage"):
+            f = name + ".csv"
+            pd.testing.assert_frame_equal(
+                pd.read_csv(dest / "splits" / f),
+                pd.read_csv(SPLITS / f),
+                check_exact=False,
+                rtol=1e-12,
+                atol=1e-12,
+            )
+        print("Verified assignments, exclusions, distances and coverage.")
+    elif cmd == "theory":
+        from experiments.analysis.theory import verify
+
+        verify(dest)
+    elif cmd == "train":
+        from experiments.pipeline import train
+
+        train(dest)
+    elif cmd == "analyze":
+        from experiments.pipeline import analyze
+
+        analyze(dest, MODELS, ABLATION)
+    elif cmd == "cad":
+        from experiments.validation.cad import build
+
+        build(dest)
+    elif cmd == "fig2":
+        from experiments.figures.mechanisms import render
+
+        render(RESULTS / "mechanisms", dest)
+    elif cmd == "fig3":
+        from experiments.figures.check_flow import check
+        from experiments.figures.flow import render
+
+        render(FLUENT, dest)
+        check(dest, FLUENT)
+    elif cmd == "supplement":
+        from experiments.figures.supplement import render
+
+        render(dest)
+
+
+def main(argv=None):
+    app = parser()
+    args = app.parse_args(argv)
+    cmd = args.command
+    if not __debug__:
+        app.error("Run Python without -O so that scientific consistency checks are enabled.")
+    try:
+        if cmd == "fetch-data":
+            return fetch(args.source)
+        if cmd == "verify":
+            from .integrity import verify
+
+            return verify()
+        if cmd in {
+            "models",
+            "tables",
+            "split",
+            "train",
+            "analyze",
+            "theory",
+            "timing",
+            "timing-smoke",
+        }:
+            check_data()
+        if cmd.startswith("timing") or cmd == "fig3":
+            for name in ("OMP", "MKL", "OPENBLAS", "NUMEXPR", "BLIS"):
+                os.environ[name + "_NUM_THREADS"] = "1"
+        os.environ.setdefault("MPLBACKEND", "Agg")
+        dest = ROOT / "runs" / (datetime.now().strftime("%Y%m%d_%H%M%S_%f") + "_" + cmd)
+        dest.mkdir(parents=True, exist_ok=False)
+        (dest / "command.json").write_text(
+            json.dumps({"arguments": vars(args), "python": sys.version}, indent=2), encoding="utf8"
+        )
+        print("Output directory", dest, flush=True)
+        execute(args, dest)
+    except (ValueError, FileNotFoundError, ConnectionError) as err:
+        app.error(str(err))
