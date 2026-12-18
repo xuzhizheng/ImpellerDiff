@@ -4,7 +4,11 @@
 
 ImpellerDiff proposes impeller geometries and rotational speeds for a target shaft power. The same forward model can estimate power for a specified design. The reference system is an unbaffled cylindrical tank with four rectangular blades, a tank diameter of 0.30 m, a fluid density of 1,000 kg/m³ and a dynamic viscosity of 1 Pa·s.
 
-[Design variables](docs/method.md) · [Data and models](docs/data.md) · [Reproduce the experiments](docs/reproduction.md) · [CFD validation](docs/validation.md)
+## Contents
+
+- **This README** · [Generate designs](#generate-designs-for-1-w) · [Evaluate a design](#evaluate-a-specified-design) · [Python interface](#python-interface) · [Interpret results](#interpret-the-results) · [Repository guide](#repository-guide) · [Data attribution](#data-attribution)
+- **Directories** · [impellerdiff](impellerdiff/) · [experiments](experiments/) · [data](data/) · [models](models/) · [results](results/) · [validation](validation/) · [figures](figures/) · [docs](docs/) · [tests](tests/)
+- **Guides** · [Design variables](docs/method.md) · [Data and models](docs/data.md) · [Reproduce the experiments](docs/reproduction.md) · [CFD validation](docs/validation.md)
 
 ![Feasibility-guided geometry diffusion followed by power-guided speed generation](figures/architecture.png)
 
@@ -35,6 +39,8 @@ The seven values are `T/D`, `H/T`, `T/C`, `D/W`, `E/W`, blade angle **in radians
 |---|---:|---:|---:|
 | Predicted shaft power (W) | 3.87444 | 3.97933 | 4.08513 |
 
+## Python interface
+
 The Python interface returns pandas DataFrames.
 
 ```python
@@ -62,17 +68,20 @@ Separate [Fluent calculations](docs/validation.md) cover five representative des
 
 | Directory | Contents |
 |---|---|
-| [impellerdiff](impellerdiff/) | Forward prediction, geometry coordinates, diffusion, speed selection and Python inference |
-| [experiments](experiments/) | Training, comparison methods, ablations, interpretation, CAD, torque checks and plotting |
-| [data](data/) | Geometry assignments, exclusions, coverage statistics and database checksum |
-| [models](models/) | Six sets of pretrained models and calibration parameters |
-| [results](results/) | Per-design evaluations, seed summaries, numerical tables and sensitivity analyses |
-| [validation](validation/) | STEP solids, mesh statistics, torque series and nominal flow sections |
-| [figures](figures/) | [Figures 1–3 and S1–S2](docs/reproduction.md#figures) with links to the corresponding files and commands |
-| [tests](tests/) | Offline numerical and model tests |
+| [impellerdiff](impellerdiff/) | [Forward prediction](impellerdiff/forward.py), [diffusion](impellerdiff/diffusion.py), [speed selection](impellerdiff/physics.py) and [Python inference](impellerdiff/inference.py) |
+| [experiments](experiments/) | [Training](experiments/pipeline.py), [baselines](experiments/baselines/), [ablations](experiments/ablation/), [analysis](experiments/analysis/), [validation](experiments/validation/) and [plotting](experiments/figures/) |
+| [data](data/) | [Geometry splits, exclusions and coverage](data/splits/) and [database checksum](data/splits/manifest.json) |
+| [models](models/) | Pretrained models and calibration parameters for the [geometry holdout](models/primary/) and angle folds [1](models/angle_fold_1/), [2](models/angle_fold_2/), [3](models/angle_fold_3/), [4](models/angle_fold_4/) and [5](models/angle_fold_5/) |
+| [results](results/) | [Tables](results/tables/), [baselines](results/baselines/), [ablations](results/ablation/), [physical interpretation](results/mechanisms/), [feasible mass](results/theory/) and [supplementary results](results/supplement/) |
+| [validation](validation/) | [STEP solids](validation/cad/), [mesh statistics](validation/mesh/), [Fluent results](validation/fluent/) and [torque histories](validation/fluent/torque/) |
+| [figures](figures/) | [Figures 1–3 and S1–S2](docs/reproduction.md#figures) and [supplementary figure files](figures/supplement/) |
+| [docs](docs/) | [Design variables](docs/method.md), [data and models](docs/data.md), [reproduction](docs/reproduction.md) and [CFD validation](docs/validation.md) |
+| [tests](tests/) | [Model tests](tests/test_models.py) and [study checks](tests/test_study.py) |
 
 Run `python reproduce.py --help` for all commands. The [reproduction guide](docs/reproduction.md) lists the inputs and expected outputs for each experiment.
 
 ## Data attribution
 
 The training labels come from the [mixing-ann database](https://github.com/chaos-polymtl/mixing-ann) by Valérie Bibeau, Lucka Barbeau, Daria Camilla Boffito and Bruno Blais. Please cite the [upstream dataset](https://github.com/chaos-polymtl/mixing-ann/blob/46df52f0fbbfcf30b86935d6f3454454c93ba232/CITATION.cff) when using its simulations. The [data guide](docs/data.md) identifies the exact revision and checksum.
+
+[Back to contents](#contents)
