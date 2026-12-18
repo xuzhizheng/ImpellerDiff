@@ -63,29 +63,3 @@ def analyze(output):
     print(
         t.query("split=='train' and contrast=='angle_minus_width'").round(3).to_string(index=False)
     )
-
-    import matplotlib.pyplot as plt
-
-    fig, ax = plt.subplots(figsize=(6.5, 3.7), layout="constrained")
-    for c, color, label in [("angle", "#206e86", "Blade angle"), ("width_ratio", "#c46b35", "D/W")]:
-        for part, marker in [("test", "o"), ("train", "x")]:
-            h = t[(t.contrast == c) & (t.split == part)]
-            ax.errorbar(
-                (h.Re_low + h.Re_high) / 2 + (0.6 if part == "train" else -0.6),
-                -h.log_effect,
-                yerr=(h.hi95 - h.lo95) / 2,
-                color=color,
-                marker=marker,
-                ls="-" if part == "test" else "none",
-                capsize=2,
-                label=f"{label} · {part}",
-            )
-    ax.set(
-        xlabel="Reynolds number (bin midpoint)",
-        ylabel="Magnitude of scaled log-Np slope",
-        title="Angle sensitivity increases with Reynolds number",
-    )
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(ncol=2, fontsize=8)
-    for ext in ["pdf", "png"]:
-        fig.savefig(output / ("geometry_effects." + ext), dpi=320)

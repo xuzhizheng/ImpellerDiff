@@ -68,7 +68,7 @@ Separate [Fluent calculations](docs/validation.md) cover five representative des
 | [models](models/) | Six sets of pretrained models and calibration parameters |
 | [results](results/) | Per-design evaluations, seed summaries, numerical tables and sensitivity analyses |
 | [validation](validation/) | STEP solids, mesh statistics, torque series and nominal flow sections |
-| [figures](figures/) | Architecture, mechanism plots, CFD comparisons and supplementary figures |
+| [figures](figures/) | [Figures 1–3 and S1–S2](docs/reproduction.md#figures) with links to the corresponding files and commands |
 | [tests](tests/) | Offline numerical and model tests |
 
 Run `python reproduce.py --help` for all commands. The [reproduction guide](docs/reproduction.md) lists the inputs and expected outputs for each experiment.

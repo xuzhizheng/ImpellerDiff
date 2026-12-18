@@ -24,9 +24,9 @@ def parser():
         "analyze": "Estimate geometry and speed effects with the reference models",
         "cad": "Construct the representative STEP solids and verify volumes",
         "cfd": "Recalculate shaft power from the recorded torque and speed",
-        "fig2": "Plot mechanism and coverage analysis",
-        "fig3": "Plot and verify the CFD sections and operating points",
-        "supplement": "Draw the target and convergence figures",
+        "fig2": "Plot the geometry and operating conditions in Figure 2",
+        "fig3": "Plot and verify the CFD sections and operating points in Figure 3",
+        "supplement": "Plot miss counts (Figure S1) and convergence (Figure S2)",
         "timing": "Benchmark generation and joint search on one CPU thread",
         "timing-smoke": "Measure a single batch and request per method",
     }.items():

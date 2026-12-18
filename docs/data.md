@@ -67,4 +67,4 @@ The primary geometry network reached its lowest validation loss at update 6,000.
 
 A blank power means that the perturbed Reynolds number is outside [1, 100]. It counts as a miss. The compressed benchmark files use `minus_ratio`, `nom_ratio` and `plus_ratio` for predicted power divided by target power. A row is identified by its fold, method, target index, sampling seed and slot. Target indices and slots start at zero.
 
-The [result tables](../results/tables/) use percentages for columns ending in `_pct`. In the [baseline results](../results/baselines/) the hit columns are fractions. The `archive_hit` diagnostic in the ablation results uses a nearby held-out geometry and operating point. Its label belongs to that neighbour.
+The [result tables](../results/tables/) use percentages for columns ending in `_pct`. In the [baseline results](../results/baselines/) the hit columns are fractions.

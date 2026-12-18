@@ -1,6 +1,5 @@
 """Normalized design coordinates and joint geometry and speed search."""
 
-import json
 from dataclasses import dataclass
 
 import numpy as np
@@ -168,19 +167,15 @@ def select_distinct(z, indices, scores, count, separation):
     return np.asarray(chosen, dtype=int)
 
 
-def scores(values, ix, log_target, method):
-    if method in ("xgb_random", "xgb_de"):
-        return np.abs(values["xb"][ix] - log_target)
+def scores(values, ix, log_target):
     miss = np.abs(values["center"][ix] - log_target)
-    return miss if method == "projection_no_risk" else miss + values["width"][ix]
+    return miss + values["width"][ix]
 
 
-def project(z, values, parents, log_target, re_only=False):
+def project(z, values, parents, log_target):
     # Minimum displacement in the normalized design metric to the local tangent
     # plane of the requested log power; exact SI-factor derivative is included.
     g = values["slope"][parents].copy()
-    if re_only:
-        g[:, :-1] = 0
     delta = (log_target - values["center"][parents])[:, None] * g
     delta /= np.maximum(1e-10, np.sum(g * g, axis=1)[:, None])
     delta /= np.maximum(1, np.linalg.norm(delta, axis=1, keepdims=True) / 0.18)
@@ -213,7 +208,7 @@ def continuous(model, target, scenario, count, seed):
     values = model.evaluate(z, scenario)
     for _ in range(3):
         legal = sensible(values, np.arange(len(z)))
-        parents = select_distinct(z, legal, scores(values, legal, logt, "projection"), 64, 0.18)
+        parents = select_distinct(z, legal, scores(values, legal, logt), 64, 0.18)
         if not len(parents):
             break
         new = project(z, values, parents, logt)
@@ -225,7 +220,7 @@ def continuous(model, target, scenario, count, seed):
         values = stacked(values, model.evaluate(new, scenario))
         z = np.concatenate((z, new))
     legal = sensible(values, np.arange(len(z)))
-    picked = select_distinct(z, legal, scores(values, legal, logt, "projection"), count, 0.28)
+    picked = select_distinct(z, legal, scores(values, legal, logt), count, 0.28)
     proposals = []
     for i in picked:
         center, width = values["center"][i], values["width"][i]
@@ -265,151 +260,3 @@ def continuous(model, target, scenario, count, seed):
         support_limit=model.support_limit,
         interval_note="90% marginal calibration before search; selected-candidate coverage may differ.",
     )
-
-
-def snap_queries(tree, proposals, used):
-    """Continuous proposals are replayed on distinct, hidden-label test rows."""
-    pool_size = tree.n
-    initial_k = min(16, pool_size)
-    _, near = tree.query(proposals, k=initial_k)
-    ids = []
-    for point, neighbors in zip(proposals, near):
-        candidates = np.atleast_1d(neighbors)
-        k = initial_k
-        while True:
-            pick = next((int(i) for i in candidates if i not in used), None)
-            if pick is not None:
-                break
-            if k >= pool_size:
-                raise ValueError("Exhausted replay candidates")
-            k = min(2 * k, pool_size)
-            _, candidates = tree.query(point, k=k)
-        ids.append(pick)
-        used.add(pick)
-    return np.array(ids)
-
-
-METHODS = [
-    "xgb_random",
-    "xgb_de",
-    "local_random",
-    "re_only_projection",
-    "projection_no_risk",
-    "projection",
-]
-
-
-def replay(z, tree, values, target, method, seed):
-    """Equal-budget search. This routine has no access to held-out responses."""
-    rng = np.random.default_rng(seed)
-    target_log = np.log(target)
-    order = rng.permutation(len(z))
-    size = 32
-    pop = order[:size].copy()
-    seen = set(pop.tolist())
-    trace = pop.copy()
-    for step in range(3):
-        if method.endswith("_random"):
-            new = order[(step + 1) * size : (step + 2) * size]
-        elif method == "xgb_de":
-            # Bounded DE/rand/1/bin with greedy parent replacement.
-            trials = []
-            for j in range(size):
-                a, b, c = rng.choice(np.delete(pop, j), 3, replace=False)
-                mutant = np.clip(z[a] + 0.6 * (z[b] - z[c]), 0, 1)
-                mask = rng.random(7) < 0.8
-                mask[rng.integers(7)] = True
-                trials.append(np.where(mask, mutant, z[pop[j]]))
-            new = snap_queries(tree, trials, seen)
-
-            def penalized(ix):
-                return scores(values, ix, target_log, method) + 100 * (~values["legal"][ix])
-
-            pop = np.where(penalized(new) < penalized(pop), new, pop)
-        else:
-            viable = sensible(values, trace)
-            parents = select_distinct(
-                z, viable, scores(values, viable, target_log, method), size, 0.18
-            )
-            guided = project(z, values, parents, target_log, re_only=method == "re_only_projection")
-            if len(guided) < size:
-                guided = np.concatenate(
-                    (guided, z[order[(step + 1) * size : (step + 2) * size - len(guided)]])
-                )
-            new = snap_queries(tree, guided, seen)
-        trace = np.concatenate((trace, new))
-    if len(np.unique(trace)) != 128:
-        raise RuntimeError("unequal design budget")
-    viable = sensible(values, trace)
-    if not len(viable):
-        raise RuntimeError("no in-support candidate found")
-    return int(viable[np.argmin(scores(values, viable, target_log, method))])
-
-
-def benchmark(model, test, path):
-    # All targets and settings are fixed using training data and the SI scenario.
-    # Cache prediction-only evaluations; methods only receive queried rows when
-    # choosing parents and ranking designs. Test labels are used after selection.
-    z = encode(model.raw[test])
-    tree = cKDTree(z)
-    records = []
-    for scenario, unit, demo in ((None, "Np", 5.0), (Scenario(0.3, 1000.0, 1.0), "W", 1.0)):
-        values = model.evaluate(z, scenario)
-        tr = model.train
-        train_out = np.exp(model.y[tr] + log_factor(model.raw[tr], scenario))
-        targets = np.append(np.quantile(train_out, [0.1, 0.25, 0.5, 0.75, 0.9]), demo)
-        for goal in targets:
-            for trial in range(8):
-                for method in METHODS:
-                    winner = replay(z, tree, values, goal, method, SEED + trial)
-                    row = test[winner]
-                    truth = float(np.exp(model.y[row] + log_factor(model.raw[[row]], scenario)[0]))
-                    err = abs(truth / goal - 1)
-                    coverage = bool(
-                        abs(np.log(truth) - values["center"][winner]) <= values["width"][winner]
-                    )
-                    records.append(
-                        dict(
-                            unit=unit,
-                            target=goal,
-                            trial=trial,
-                            method=method,
-                            selected_mixer_id=model.frame.iloc[row]["mixer_id"],
-                            observed_from_archived_Np=truth,
-                            abs_relative_error=err,
-                            hit_5pct=err <= 0.05,
-                            blended_interval_covers=coverage,
-                        )
-                    )
-    table = pd.DataFrame(records)
-    path.mkdir(exist_ok=True, parents=True)
-    table.to_csv(path / "inverse_blind_trials.csv", index=False)
-    summary = (
-        table.groupby(["unit", "method"])
-        .agg(
-            trials=("trial", "size"),
-            mean_relative_error=("abs_relative_error", "mean"),
-            median_relative_error=("abs_relative_error", "median"),
-            hit_5pct=("hit_5pct", "mean"),
-            selected_interval_coverage=("blended_interval_covers", "mean"),
-        )
-        .reset_index()
-    )
-    meta = dict(
-        methods=METHODS,
-        task="nearest unseen feature replay on blind forward test set, with 128 distinct queries in 4 blocks of 32",
-        targets="five train quantiles [.1,.25,.5,.75,.9] and fixed Np=5 or W=1, eight shared random seeds each",
-        scenario=dict(tank_m=0.3, rho=1000, mu=1),
-        local_weight=model.local_weight,
-        q90=model.q90,
-        support_limit=model.support_limit,
-        calibration="64th train neighbor radius <= tuning half-calibration 99th percentile; 90% scaled log-error interval on separate half",
-        metrics=summary.to_dict(orient="records"),
-    )
-    save(meta, path / "inverse_benchmark.json")
-    return summary
-
-
-def save(data, path):
-    path.parent.mkdir(exist_ok=True, parents=True)
-    path.write_text(json.dumps(data, indent=2, allow_nan=False), encoding="utf-8")

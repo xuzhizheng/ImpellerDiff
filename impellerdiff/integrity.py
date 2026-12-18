@@ -6,9 +6,19 @@ import csv
 from .data import check_data
 from .paths import CAD, FLUENT, FOLDS, MODELS, RAW, ROOT, SPLITS, get, require, sha
 
+FIGURES = {
+    "1": "figures/architecture.png",
+    "2": "figures/mechanisms.png",
+    "3": "figures/cases_fluent.png",
+    "S1": "figures/supplement/SI_targets.pdf",
+    "S2": "figures/supplement/SI_convergence.pdf",
+}
+
 
 def verify():
     entries = get(ROOT / "checksums.json")
+    figures = {path for path in entries if path.startswith("figures/")}
+    require(figures == set(FIGURES.values()), "Expected Figures 1–3 and S1–S2 in checksums.json")
     for key, digest in entries.items():
         path = (ROOT / key).resolve()
         require(

@@ -78,7 +78,17 @@ Run `python reproduce.py analyze` to estimate sensitivities using the supplied m
 
 A single-target request draws a different random sequence from the full target batch. CPU and GPU outputs may also differ. To use a particular fold, run `python reproduce.py generate --target 1 --fold angle_fold_3 --count 32 --seed 103`. This selects the model trained without the 24° to 36° interval. It places no angle constraint on the generated geometry.
 
-## Figures and timing
+## Figures
+
+| Figure | Subject | File | Command after `python reproduce.py` |
+|---|---|---|---|
+| 1 | ImpellerDiff architecture | [Architecture](../figures/architecture.png) | Supplied diagram |
+| 2 | Geometry, power sensitivity and operating conditions | [Physical interpretation](../figures/mechanisms.png) | `fig2` |
+| 3 | Fluent validation of five designs at three speeds | [Fluent results](../figures/cases_fluent.png) | `fig3` |
+| S1 | ImpellerDiff robust misses by target and holdout | [Miss counts](../figures/supplement/SI_targets.pdf) | `supplement` |
+| S2 | Convergence at perturbed speeds | [Convergence](../figures/supplement/SI_convergence.pdf) | `supplement` |
+
+Figure S1 counts designs that fail the three-speed criterion out of 320 submissions per target and holdout. Each row uses the target grid of its own training set. [Table 4](../results/tables/T4_factorial.csv) compares the four geometry and speed configurations across all targets.
 
 ```bash
 python reproduce.py cad
@@ -88,6 +98,8 @@ python reproduce.py fig3
 python reproduce.py supplement
 ```
 
-The reference plots use Arial. The `fig3` check requires the font and verifies the embedded text, panel layout and numerical labels. The [architecture diagram](../figures/architecture.svg) is available as editable SVG. The [mechanism figure](../figures/mechanisms.png) and [Fluent comparison](../figures/cases_fluent.pdf) can be viewed without plotting dependencies.
+The reference plots use Arial. Figure 2 in the manuscript is 2,048 × 1,913 pixels. The `fig2` command renders the same panels at 600 dpi for a width of 183 mm. The `fig3` check requires Arial and verifies the embedded text, panel layout and numerical labels.
+
+## Timing
 
 `python reproduce.py timing-smoke` checks both timing modes. `python reproduce.py timing` measures three repetitions with one CPU thread, 32 designs per target and alternating method order. Batch measurements aggregate 32 targets over ten seeds. Single-target measurements record individual requests. Model loading, search-index construction and subsequent scoring are excluded. Report timings with the corresponding hardware and thread configuration.

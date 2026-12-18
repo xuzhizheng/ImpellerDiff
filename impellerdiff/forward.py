@@ -1,15 +1,11 @@
 """Fit and evaluate XGBoost predictors of Np on Bibeau's mixer database."""
 
-import hashlib
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import sklearn
 import xgboost as xgb
-from sklearn.metrics import mean_absolute_error, r2_score
 
 from impellerdiff.paths import MODELS, SPLITS
 from impellerdiff.paths import RAW as DEFAULT_DATA
@@ -123,14 +119,6 @@ def load_predictor(directory=MODELS / "primary"):
     return Predictor(tree, metadata["mode"], metadata["coefficients"])
 
 
-def scores(actual, predictions):
-    return {
-        "n": len(actual),
-        "MAE_Np": float(mean_absolute_error(actual, predictions)),
-        "R2_Np": float(r2_score(actual, predictions)),
-    }
-
-
 def write_json(path, value):
     path.write_text(
         json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8"
@@ -166,78 +154,3 @@ def save_predictor(predictor, directory):
     }
     predictor.tree.save_model(directory / "xgboost.ubj")
     write_json(directory / "predictor.json", metadata)
-
-
-def train(path, directory, threads):
-    data = load_data(path)
-    split = grouped_split(data)
-    directory.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(directory / "split.npz", **split)
-    tr, val, te = [split[k] for k in ("train", "val", "test")]
-    raw = data[FEATURES].to_numpy()
-    x = as_features(raw)
-    y = data.Np.to_numpy()
-    log_scaled = np.log(y[tr] * x[tr, -1])
-    basis = trend_basis(x[tr])
-    coefficients = np.linalg.lstsq(basis, log_scaled, rcond=None)[0]
-    residual = log_scaled - basis @ coefficients
-    configs = [("direct", 7), ("scaled", 7), ("smooth_residual", 5), ("smooth_residual", 7)]
-    report = {
-        "seed": SEED,
-        "file": path.name,
-        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-        "versions": {
-            "python": sys.version,
-            "xgboost": xgb.__version__,
-            "numpy": np.__version__,
-            "sklearn": sklearn.__version__,
-            "pandas": pd.__version__,
-        },
-        "audit": data.attrs["audit"],
-        "split_counts": {k: len(v) for k, v in split.items()},
-        "split_protocol": "Random assignment of unique exact geometries, 70/10/10/10; splits index filtered rows in original file order.",
-        "selection": "Minimum validation MAE on original Np scale. Test and calibration excluded from selection and fitting.",
-        "validation_candidates": [],
-    }
-    best_mae = np.inf
-    for mode, depth in configs:
-        train_target = {"direct": y[tr], "scaled": log_scaled, "smooth_residual": residual}[mode]
-        tree = new_tree(depth, threads)
-        tree.fit(x[tr], train_target)
-        beta = coefficients if mode == "smooth_residual" else None
-        predictor = Predictor(tree, mode, beta)
-        val_scores = scores(y[val], predictor.predict(raw[val]))
-        report["validation_candidates"].append(dict(mode=mode, depth=depth, **val_scores))
-        print(mode, depth, val_scores, flush=True)
-        if mode == "direct":
-            save_predictor(predictor, directory / "direct")
-        if val_scores["MAE_Np"] < best_mae:
-            best_mae = val_scores["MAE_Np"]
-            save_predictor(predictor, directory)
-    # Reload exactly the selected predictor for the test and calibration predictions.
-    frozen = load_predictor(directory)
-    report["selected_mode"] = frozen.mode
-    report["selected_depth"] = json.loads((directory / "predictor.json").read_text())["config"][
-        "max_depth"
-    ]
-    report["test"] = scores(y[te], frozen.predict(raw[te]))
-    report["direct_xgboost_test"] = scores(
-        y[te], load_predictor(directory / "direct").predict(raw[te])
-    )
-    report["smooth_trend_only_test"] = scores(
-        y[te], np.exp(trend_basis(x[te]) @ coefficients) / x[te, -1]
-    )
-    report["validation"] = scores(y[val], frozen.predict(raw[val]))
-    report["train_median_baseline_test"] = scores(y[te], np.full(len(te), np.median(y[tr])))
-    pred = frozen.predict(raw[te])
-    report["test_by_Re"] = {}
-    for low, high in [(1, 10), (10, 50), (50, 101)]:
-        mask = (raw[te, -1] >= low) & (raw[te, -1] < high)
-        if mask.sum() > 1:
-            report["test_by_Re"][f"[{low}, {high})"] = scores(y[te][mask], pred[mask])
-    report["test_theta_zero"] = scores(y[te][raw[te, 6] == 0], pred[raw[te, 6] == 0])
-    pd.DataFrame(
-        {"mixer_id": data.mixer_id.to_numpy()[te], "Np": y[te], "predicted_Np": pred}
-    ).to_csv(directory / "forward_test_predictions.csv", index=False)
-    write_json(directory / "forward_metrics.json", report)
-    print(json.dumps(report["test"], indent=2))

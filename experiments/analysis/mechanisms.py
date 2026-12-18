@@ -144,7 +144,7 @@ def analyze(output, models, ablation):
         cal = json.loads((folder / "calibration.json").read_text())
         gen = PhysicsGenerator(model, cal)
 
-        # Observe actual first forward call inside frozen solver.
+        # Record the speed before the local correction for Table S4.
         class Tap:
             def predict(self, raw):
                 if self.first is None:

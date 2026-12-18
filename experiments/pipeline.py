@@ -2,7 +2,7 @@
 
 from .ablation import seeds, summarize
 from .ablation.train import main as fit_diffusion
-from .analysis import geometry, mechanisms, speed
+from .analysis import geometry, mechanisms
 from .baselines import report, secondary
 from .baselines.train import main as fit_baselines
 from .figures.mechanisms import render
@@ -12,7 +12,6 @@ def analyze(dest, models, ablation):
     dest.mkdir(exist_ok=True, parents=True)
     geometry.analyze(dest)
     mechanisms.analyze(dest, models, ablation)
-    speed.analyze(dest, models, ablation)
     render(dest, dest)
 
 

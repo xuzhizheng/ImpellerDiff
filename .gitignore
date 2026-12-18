@@ -1,5 +1,12 @@
 /data/raw/
 /runs/
+/figures/**
+!/figures/architecture.png
+!/figures/mechanisms.png
+!/figures/cases_fluent.png
+!/figures/supplement/
+!/figures/supplement/SI_targets.pdf
+!/figures/supplement/SI_convergence.pdf
 __pycache__/
 *.py[cod]
 .venv/

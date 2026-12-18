@@ -10,13 +10,39 @@ import pandas as pd
 from experiments.analysis.metrics import validate_flow
 from impellerdiff.dimensional import power_factor
 from impellerdiff.inference import generate, predict
+from impellerdiff.integrity import FIGURES
 from impellerdiff.inverse import decode, encode
+from impellerdiff.paths import ABLATION, FOLDS, RESULTS, ROOT
 from impellerdiff.physics import GRID, band_segments
 
 DESIGN = [2.5, 1.2, 3, 3.5, 0.15, 0.523599, 50]
 
 
 class TestStudy(unittest.TestCase):
+    def test_figure_files(self):
+        formats = {".pdf", ".png", ".svg", ".jpg", ".jpeg", ".tif", ".tiff", ".webp", ".gif"}
+        files = {
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / "figures").rglob("*")
+            if p.is_file() and p.suffix.lower() in formats
+        }
+        self.assertEqual(files, set(FIGURES.values()))
+
+    def test_s1_miss_counts(self):
+        targets = pd.read_csv(RESULTS / "supplement/targets.csv")
+        grid = pd.MultiIndex.from_product([FOLDS, range(32)])
+        self.assertTrue(targets.set_index(["split", "target_index"]).index.equals(grid))
+        for fold in FOLDS:
+            data = pd.read_csv(
+                ABLATION / fold / "designs.csv.gz",
+                usecols=["method", "target_id", "target_W", "robust"],
+            )
+            groups = data[data.method == "DDOM+A+B"].groupby("target_id")
+            ref = targets[targets.split == fold]
+            np.testing.assert_array_equal(groups.size(), np.full(32, 320))
+            np.testing.assert_allclose(groups.target_W.first(), ref.target_W, rtol=1e-12)
+            np.testing.assert_array_equal(320 - groups.robust.sum(), ref.misses_of_320)
+
     def test_coordinate_round_trip(self):
         unit = np.array([[0.0] * 7, [0.5] * 7, [1.0] * 7])
         raw = decode(unit)

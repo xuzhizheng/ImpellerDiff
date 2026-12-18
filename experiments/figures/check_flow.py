@@ -100,7 +100,6 @@ def check(out, data):
     size = [v * 25.4 / 72 for v in (p.rect.width, p.rect.height)]
     print("Size mm", size, flush=True)
     assert abs(size[0] - 183) < 0.01 and abs(size[1] - 240) < 0.01
-    p.get_pixmap(dpi=235, alpha=False).save(out / "pdf_proof.png")
     txt = p.get_text()
     assert "\ufffd" not in txt and "\u25a1" not in txt
     for d in main:

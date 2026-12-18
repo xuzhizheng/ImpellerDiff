@@ -531,7 +531,7 @@ def powers(rows):
             )
 
 
-def render(data, folder, preview_only=False):
+def render(data, folder):
     global fig
     type_setup()
     designs, rows, hist = read_inputs(data)
@@ -556,18 +556,16 @@ def render(data, folder, preview_only=False):
     powers(rows)
     folder.mkdir(exist_ok=True, parents=True)
     image = folder / "cases_fluent"
-    fig.savefig(folder / "preview.png", dpi=235)
-    if not preview_only:
-        fig.savefig(
-            image.with_suffix(".pdf"),
-            dpi=600,
-            metadata={
-                "Title": "ImpellerDiff designs and Fluent verification at three speeds",
-                "Subject": "S1 through S5. Nominal flow, 15 qualified operating points at three speeds, 14 within 10% of target.",
-                "Creator": "Matplotlib, public Fluent results and STEP projections",
-            },
-        )
-        fig.savefig(image.with_suffix(".svg"), dpi=600)
-        fig.savefig(image.with_suffix(".png"), dpi=600)
+    fig.savefig(
+        image.with_suffix(".pdf"),
+        dpi=600,
+        metadata={
+            "Title": "ImpellerDiff designs and Fluent verification at three speeds",
+            "Subject": "S1 through S5. Nominal flow, 15 qualified operating points at three speeds, 14 within 10% of target.",
+            "Creator": "Matplotlib, public Fluent results and STEP projections",
+        },
+    )
+    fig.savefig(image.with_suffix(".svg"), dpi=600)
+    fig.savefig(image.with_suffix(".png"), dpi=600)
     plt.close(fig)
     print("Rendered", folder, flush=True)

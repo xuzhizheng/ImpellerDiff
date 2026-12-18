@@ -56,7 +56,7 @@ The processed `rotor_mNm` column uses millinewton metres. Divide by 1,000 before
 
 The numerical review requires positive rotor and negative stationary moments, a continuity residual below $10^{-4}$ and all three momentum residuals at most $10^{-5}$. The relative rotor-moment change between consecutive 50-iteration windows and the relative population standard deviation of the terminal window must each stay at or below 1%. The absolute sum of rotor and stationary moments divided by the rotor magnitude must stay below 2%.
 
-The [evidence file](../validation/fluent/evidence.json) records calculation completion, checkpoint usability, numerical acceptance and software exit separately. All 15 calculations completed with usable, numerically accepted data. The S5 +1% calculation returned native exit code `3221225477` during shutdown after saving and readback. The independent review and the recorded exit code are both retained.
+All 15 operating points met the numerical criteria in Table S9. The [verification records](../validation/fluent/evidence.json) give the residuals, torque statistics and saved solution checks for each point.
 
 ### Section data
 

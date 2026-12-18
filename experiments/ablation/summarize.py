@@ -1,13 +1,9 @@
-"""Summarize paired targets, audit totals and isolate the training-weight effect."""
+"""Summarize the paired ablations and feasibility weighting in Table 4."""
 
 import json
 
-import matplotlib
 import numpy as np
 import pandas as pd
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 from experiments.ablation.train import (
     SEED,
@@ -103,7 +99,6 @@ def summarize(results, models):
     pd.DataFrame(weight_rows).to_csv(results / "weight_ablation.csv", index=False)
     scores = pd.concat(all_scores, ignore_index=True)
     scores["scheme"] = np.where(scores.fold == "primary", "primary", "angle_cv")
-    scores["band"] = scores.target_id // 8 + 1
 
     def table(keys):
         return scores.groupby(keys).agg(
@@ -113,45 +108,10 @@ def summarize(results, models):
             nominal=("nominal", "mean"),
             robust=("robust", "mean"),
             mean_abs_relative_error=("abs_rel", "mean"),
-            p95_error=("abs_rel", lambda v: v.quantile(0.95)),
-            all_three_at_2pct=("strict", "mean"),
-            archive_hit=("archive_hit", "mean"),
             in_angle=("in_angle", "mean"),
             angle_and_robust=("angle_robust", "mean"),
         )
 
     table(["scheme", "method"]).to_csv(results / "ablation.csv")
-    table(["scheme", "band", "method"]).to_csv(results / "by_band.csv")
     table(["fold", "method"]).to_csv(results / "by_fold.csv")
-    target = scores.groupby(["fold", "target_id", "method"]).robust.mean().unstack()
-    rng = np.random.default_rng(20261207)
-    contrasts = []
-    for scheme, fs in [("primary", folds[:1]), ("angle_cv", folds[1:])]:
-        panel = np.stack([target.loc[f][METHODS].to_numpy().reshape(4, 8, 4) for f in fs])
-        # Resample target ranks within power bands, paired across methods and fixed folds.
-        for label, w in [
-            ("A_given_B", [0, 0, -1, 1]),
-            ("B_given_A", [0, -1, 0, 1]),
-            ("interaction", [1, -1, -1, 1]),
-        ]:
-            effects = (panel @ w).mean(axis=0)
-            draws = rng.integers(8, size=(5000, 4, 8))
-            boot = effects[np.arange(4)[None, :, None], draws].mean(axis=(1, 2))
-            lo, hi = np.quantile(boot, [0.025, 0.975])
-            contrasts.append([scheme, label, effects.mean(), lo, hi])
-    pd.DataFrame(contrasts, columns=["scheme", "contrast", "delta", "lo95", "hi95"]).to_csv(
-        results / "paired_effects.csv", index=False
-    )
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
-    for ax, fs, title in zip(
-        axes, [folds[:1], folds[1:]], ["Geometry holdout", "Buffered angle folds (mean)"]
-    ):
-        curves = sum(target.loc[f] for f in fs) / len(fs)
-        for method in METHODS:
-            ax.plot(curves.index + 1, 100 * curves[method], label=method)
-        ax.set(xlabel="Target rank (low to high power)", title=title, ylim=(-2, 103))
-    axes[0].set_ylabel("Robust surrogate hits (%)")
-    axes[1].legend()
-    fig.tight_layout()
-    fig.savefig(results / "robust_by_target.png", dpi=180)
     print(table(["scheme", "method"]).to_string(), flush=True)

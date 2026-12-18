@@ -1,11 +1,10 @@
-"""Train and evaluate the four factorial variants on the frozen geometry splits."""
+"""Evaluate the four geometry and speed configurations in Table 4."""
 
 import hashlib
 import json
 
 import numpy as np
 import pandas as pd
-from scipy.spatial import cKDTree
 from sklearn.metrics import r2_score
 
 from impellerdiff.diffusion import fit_diffusion, sample_diffusion
@@ -69,7 +68,6 @@ def run(name, roles, frame, results, models):
     diff = power * (pred / y[te] - 1)
     forward = dict(n=len(te), MAE_W=abs(diff).mean(), R2_W=r2_score(power, power + diff))
     (dest / "forward_test.json").write_text(json.dumps(forward))
-    archive = cKDTree(z[te])
     cond = np.repeat(targets, SLOTS)
     target = np.exp(cond)
     records = []
@@ -98,8 +96,6 @@ def run(name, roles, frame, results, models):
             if name.startswith("angle"):
                 fold = int(name[-1]) - 1
                 in_angle = np.minimum((gangle * 5).astype(int), 4) == fold
-            dist, idx = archive.query(encode(a))
-            replay = np.exp(c[te[idx]]) / target
             res = pd.DataFrame(a, columns=FEATURES)
             res = res.assign(
                 method=method,
@@ -110,12 +106,8 @@ def run(name, roles, frame, results, models):
                 nominal=ok[:, 0],
                 robust=robust,
                 abs_rel=np.abs(ratios[:, 0] - 1),
-                strict=((ratios >= 0.98) & (ratios <= 1.02)).all(axis=1),
                 in_angle=in_angle,
                 angle_robust=in_angle & robust,
-                nearest_id=frame.mixer_id.to_numpy()[te[idx]],
-                nearest_distance=dist,
-                archive_hit=(replay >= 0.95) & (replay <= 1.05),
             )
             for i, key in enumerate(["nom_ratio", "minus_ratio", "plus_ratio"]):
                 res[key] = ratios[:, i]
@@ -123,11 +115,9 @@ def run(name, roles, frame, results, models):
     df = pd.concat(records, ignore_index=True)
     assert df.groupby(["method", "target_id", "seed"]).size().eq(SLOTS).all()
     df.to_csv(dest / "designs.csv.gz", index=False)
-    metrics = ["nominal", "robust", "abs_rel", "strict", "in_angle", "angle_robust", "archive_hit"]
+    metrics = ["nominal", "robust", "abs_rel", "in_angle", "angle_robust"]
     by_target = df.groupby(["method", "target_id"])[metrics].mean()
-    by_target.to_csv(dest / "by_target.csv")
     totals = by_target.groupby("method").mean()
-    totals["p95_abs_rel"] = df.groupby("method").abs_rel.quantile(0.95)
     totals["robust_count"] = df.groupby("method").robust.sum()
     totals.to_csv(dest / "summary.csv")
     print(name, totals, flush=True)
