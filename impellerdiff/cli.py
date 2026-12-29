@@ -25,7 +25,10 @@ def parser():
         "cad": "Construct the representative STEP solids and verify volumes",
         "cfd": "Recalculate shaft power from the recorded torque and speed",
         "fig2": "Plot the geometry and operating conditions in Figure 2",
-        "fig3": "Plot and verify the CFD sections and operating points in Figure 3",
+        "controlled": "Recompute the six controlled studies and Tables S10-S14",
+        "fig3": "Plot the controlled flow, particle and mixing results in Figure 3",
+        "fig4": "Plot and verify the five generated designs at three speeds in Figure 4",
+        "timing-records": "Rebuild Table 3 from archived CPU and GPU measurements",
         "supplement": "Plot miss counts (Figure S1) and convergence (Figure S2)",
         "timing": "Benchmark generation and joint search on one CPU thread",
         "timing-smoke": "Measure a single batch and request per method",
@@ -73,9 +76,7 @@ def execute(args, dest):
 
         if cmd == "cfd":
             table = metrics.validate_flow(dest)
-            print(
-                f"Within the post hoc 10% interval: {table.check.sum()}/15 operating points, {table.groupby('case').check.all().sum()}/5 designs."
-            )
+            print(metrics.power_summary(table))
         else:
             getattr(metrics, cmd.replace("-", "_"))(dest)
     elif cmd == "split":
@@ -115,6 +116,19 @@ def execute(args, dest):
 
         render(RESULTS / "mechanisms", dest)
     elif cmd == "fig3":
+        from experiments.controlled.study import plot
+
+        plot(dest)
+    elif cmd == "controlled":
+        from experiments.controlled.study import run
+
+        run(dest)
+    elif cmd == "timing-records":
+        from experiments.analysis.runtime import run
+
+        run(RESULTS / "timing", dest)
+        print((dest / "T3_timing.csv").read_text(encoding="utf8"))
+    elif cmd == "fig4":
         from experiments.figures.check_flow import check
         from experiments.figures.flow import render
 
@@ -150,7 +164,7 @@ def main(argv=None):
             "timing-smoke",
         }:
             check_data()
-        if cmd.startswith("timing") or cmd == "fig3":
+        if cmd.startswith("timing") or cmd in {"fig3", "fig4"}:
             for name in ("OMP", "MKL", "OPENBLAS", "NUMEXPR", "BLIS"):
                 os.environ[name + "_NUM_THREADS"] = "1"
         os.environ.setdefault("MPLBACKEND", "Agg")

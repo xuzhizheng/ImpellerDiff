@@ -16,7 +16,9 @@ The table shows the signed relative deviation of Fluent shaft power from the req
 | S4 | 9.146264 | +1.577% | +4.374% | +7.246% |
 | S5 | 29.901846 | −1.242% | +1.564% | +4.433% |
 
-The [full-precision results](../validation/fluent/power_15.csv) show that 14 of 15 operating points lie within a **post hoc ±10%** interval. S1 at +1% speed exceeds the upper limit. Four designs meet the interval at all three speeds. The selected designs share a screening rule, and each triplet shares geometry and mesh. These observations describe the five cases only. The surrogate benchmark uses its own ±5% criterion.
+With the ±5% design tolerance, S3, S4 and S5 meet the target at nominal speed. The [full-precision data](../results/tables/Fig4_Fluent.csv) give 8 of 15 points within tolerance and one design (S5) within tolerance at every speed. The ±10% reference band plotted in Figure 4g contains 14 of 15 points. S1 at +1% speed lies outside it. Numerical qualification concerns convergence and conservation. The five selected triplets share the same selection rule, and each triplet shares a mesh. These counts describe only the selected cases.
+
+For the G1–G5 series in Figure 3 see [the controlled experiments](controlled.md). Detailed [nominal dimensions](../results/supplement/impellers.csv) and [convergence statistics](../results/supplement/fluent_15.csv) support Tables S7–S9.
 
 ![Selected designs, nominal CFD sections and three-speed power results](../figures/cases_fluent.png)
 
@@ -33,12 +35,12 @@ The solver coordinates use a unit tank diameter. A physical length in millimetre
 ```bash
 python reproduce.py cad
 python reproduce.py cfd
-python reproduce.py fig3
+python reproduce.py fig4
 ```
 
 - `cad` constructs the five rotor and five fluid solids, reopens each STEP export, checks volumes and compares the case and speed tables.
-- `cfd` reads the [per-iteration moments](../validation/fluent/torque/) and verifies every recorded 200-iteration checkpoint. It writes `torque_checks.csv` and `Fig3_Fluent.csv`.
-- `fig3` reads the nominal pressure and speed sections and the complete [torque history](../validation/fluent/torque_history.csv). It checks numerical labels and the exported PDF, SVG and PNG.
+- `cfd` reads the [per-iteration moments](../validation/fluent/torque/) and verifies every recorded 200-iteration checkpoint. It writes `torque_checks.csv` and `Fig4_Fluent.csv`.
+- `fig4` reads the nominal pressure and speed sections and the complete [torque history](../validation/fluent/torque_history.csv). It checks numerical labels and the exported PDF, SVG and PNG.
 
 These commands operate offline. The distributed data include extracted sections and hashes for the external three-dimensional case and data files. Running a new solver calculation or integrating stresses directly over a full field requires the corresponding mesh, case and data files.
 

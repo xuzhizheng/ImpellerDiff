@@ -1,0 +1,5 @@
+task,configuration,designs_per_request,requests_per_method,unit,joint_search_median,impellerdiff_median,time_saved_pct
+batch,CPU only,10240,3,s,23.901,2.357,90.14
+batch,GPU assisted,10240,3,s,24.569,0.362,98.53
+single,CPU only,32,960,ms,72.96,17.72,75.71
+single,GPU assisted,32,960,ms,78.46,36.24,53.81

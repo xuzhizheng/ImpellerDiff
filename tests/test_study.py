@@ -104,9 +104,14 @@ class TestStudy(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             cf = validate_flow(Path(directory))
             self.assertEqual(len(pd.read_csv(Path(directory) / "torque_checks.csv")), 982)
-            self.assertEqual(int(cf.check.sum()), 14)
-            self.assertEqual(int(cf.groupby("case").check.all().sum()), 4)
-            self.assertEqual(cf.loc[~cf.check, "case"].tolist(), ["S1"])
+            self.assertEqual(int(cf.inside_5pct.sum()), 8)
+            nominal = cf[cf.speed == "nominal"]
+            self.assertEqual(list(nominal.loc[nominal.inside_5pct, "case"]), ["S3", "S4", "S5"])
+            robust = cf.groupby("case").inside_5pct.all()
+            self.assertEqual(list(robust[robust].index), ["S5"])
+            self.assertEqual(int(cf.inside_10pct.sum()), 14)
+            self.assertEqual(int(cf.groupby("case").inside_10pct.all().sum()), 4)
+            self.assertEqual(cf.loc[~cf.inside_10pct, "case"].tolist(), ["S1"])
             self.assertEqual(cf.loc[cf.native_exit.ne(0), "case"].tolist(), ["S5"])
 
 

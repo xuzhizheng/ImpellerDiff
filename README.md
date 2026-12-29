@@ -1,10 +1,10 @@
 # ImpellerDiff
 
-**Physics-guided inverse design of four-blade impellers through conditional diffusion**
+**Physics-guided inverse design of impellers through conditional diffusion**
 
 ImpellerDiff proposes impeller geometries and rotational speeds for a target shaft power. The same forward model can estimate power for a specified design. The reference system is an unbaffled cylindrical tank with four rectangular blades, a tank diameter of 0.30 m, a fluid density of 1,000 kg/m³ and a dynamic viscosity of 1 Pa·s.
 
-<a name="contents"></a>[Generate designs](#generate-designs-for-1-w) · [Evaluate a design](#evaluate-a-specified-design) · [Python interface](#python-interface) · [Interpret results](#interpret-the-results) · [Data attribution](#data-attribution) · [Directory map](#directory-map)
+<a name="contents"></a>[Generate designs](#generate-designs-for-1-w) · [Evaluate a design](#evaluate-a-specified-design) · [Python interface](#python-interface) · [Interpret results](#interpret-the-results) · [Reproduce Figure 3](docs/controlled.md) · [Data attribution](#data-attribution) · [Directory map](#directory-map)
 
 ![Feasibility-guided geometry diffusion followed by power-guided speed generation](figures/architecture.png)
 
@@ -60,7 +60,19 @@ print(hits[["D_mm", "angle_deg", "rpm", "nominal_W"]].head())
 
 The hit rate uses the same surrogate that guides speed selection. The uncertainty shown is the sample standard deviation over ten sampling seeds. Angle-fold generation conditions on power alone. Only [880 of 51,200 candidates](results/tables/T5_heldout_angle.csv) both entered the omitted angle range and met the three-speed target.
 
-Separate [Fluent calculations](docs/validation.md) cover five representative designs at three speeds. All 15 operating points met the numerical criteria. Fourteen fell within a post hoc ±10% power interval, and four designs met that interval at every speed. These selected cases do not estimate a population success rate.
+The [five generated impellers](docs/validation.md) were each evaluated at three speeds in Fluent. All 15 solutions passed the numerical checks. Nominal deviations ranged from +1.56% to +8.61%. Three of five designs met ±5% at nominal speed. Across speeds, 8 of 15 points met that tolerance, including all three speeds for S5. These selected designs cannot establish the overall hit rate.
+
+## Reproduce the controlled experiments
+
+[Figure 3](figures/mechanism_fluent.png) examines torque, radial discharge, viscous dissipation, angle–width interactions, particle exchange and mixing at matched shaft power. The [experiment guide](docs/controlled.md) maps each panel to its source data and analysis. All three commands below work offline with the supplied files.
+
+```bash
+python reproduce.py controlled
+python reproduce.py fig3
+python reproduce.py timing-records
+```
+
+The six studies use [45 base flows](validation/controlled/torque.csv), [12 additional factorial corners](validation/controlled/interaction.csv) and [15 matched-power conditions](results/controlled/table_S14.csv). The last command recomputes [Table 3](results/tables/T3_timing.csv) from recorded CPU and GPU timings. Use `python reproduce.py fig4` for the five generated designs.
 
 ## Data attribution
 
@@ -101,7 +113,8 @@ Expand a directory to explore its subfolders, key files and related guides. The 
 - [baselines/](experiments/baselines/) — Fit and evaluate the forward and inverse comparison methods.
 - [analysis/](experiments/analysis/) — Recompute metrics, geometry sensitivities and feasible operating ranges.
 - [validation/](experiments/validation/) — Construct CAD solids and recover shaft power from torque histories.
-- [figures/](experiments/figures/) — Reproduce Figures 2, 3, S1 and S2.
+- [controlled/](experiments/controlled/) — Recompute the controlled experiments and Tables S10–S14.
+- [figures/](experiments/figures/) — Plot quantitative comparisons for Figures 2–4, S1 and S2.
 
 </details>
 
@@ -126,9 +139,11 @@ Use the predictor, calibration parameters and conditional models from the same s
 
 [Open results/](results/) · [Numerical reproduction](docs/reproduction.md#reproduce-the-numerical-results) · [Sampling and aggregation](docs/reproduction.md#sampling-and-aggregation)
 
-- [tables/](results/tables/) — [Split counts](results/tables/T1_splits.csv), [forward errors](results/tables/T2_forward.csv), [inverse design](results/tables/T2_inverse.csv), [factorial ablation](results/tables/T4_factorial.csv), [weighting](results/tables/T4_weight.csv) and [angle coverage](results/tables/T5_heldout_angle.csv).
+- [tables/](results/tables/) — [Split counts](results/tables/T1_splits.csv), [forward errors](results/tables/T2_forward.csv), [inverse design](results/tables/T2_inverse.csv), [CPU and GPU timing](results/tables/T3_timing.csv), [factorial ablation](results/tables/T4_factorial.csv), [weighting](results/tables/T4_weight.csv) and [angle coverage](results/tables/T5_heldout_angle.csv).
 - [ablation/](results/ablation/) — Paired design samples and feasibility weighting comparisons.
 - [baselines/](results/baselines/) — Forward predictions and inverse design scores.
+- [controlled/](results/controlled/) — Tables S10–S14, model comparisons and transport diagnostics.
+- [timing/](results/timing/) — Paired CPU and GPU measurements for Table 3.
 - [mechanisms/](results/mechanisms/) — Geometry effects, feature attribution and speed sensitivity for Figure 2.
 - [theory/](results/theory/) — Feasible mass across target powers.
 - [supplement/](results/supplement/) — Training statistics, operating intervals and [miss counts for Figure S1](results/supplement/targets.csv).
@@ -151,6 +166,7 @@ Use the predictor, calibration parameters and conditional models from the same s
 
 [Open validation/](validation/) · [CFD validation guide](docs/validation.md) · [Power reconstruction](docs/validation.md#reconstruct-the-power)
 
+- [controlled/](validation/controlled/) — The G1–G5 series, factorial corners, [STEP files](validation/controlled/cad/) and mixing study.
 - [cad/](validation/cad/) — STEP solids, [design dimensions](validation/cad/case_parameters.csv) and [operating points](validation/cad/operating_points.csv).
 - [mesh/](validation/mesh/) — [Mesh quality and near-wall resolution](validation/mesh/mesh.csv) for the five designs.
 - [fluent/](validation/fluent/) — Nominal flow sections, [power at all 15 operating points](validation/fluent/power_15.csv) and [numerical checks](validation/fluent/evidence.json).
@@ -159,13 +175,14 @@ Use the predictor, calibration parameters and conditional models from the same s
 </details>
 
 <details>
-<summary>figures/ — Manuscript Figures 1–3 and supplementary Figures S1–S2</summary>
+<summary>figures/ — Manuscript Figures 1–4 and supplementary Figures S1–S2</summary>
 
 [Open figures/](figures/) · [Figure reproduction guide](docs/reproduction.md#figures)
 
 - [Figure 1](figures/architecture.png) — ImpellerDiff architecture.
 - [Figure 2](figures/mechanisms.png) — Geometry, power sensitivity and operating conditions.
-- [Figure 3](figures/cases_fluent.png) — Fluent validation at three speeds.
+- [Figure 3](figures/mechanism_fluent.png) — Controlled geometry, fluid transport and matched-power mixing.
+- [Figure 4](figures/cases_fluent.png) — Fluent validation at three speeds.
 - [supplement/](figures/supplement/) — [Figure S1](figures/supplement/SI_targets.pdf) shows robust misses by target and holdout. [Figure S2](figures/supplement/SI_convergence.pdf) shows convergence at perturbed speeds.
 
 </details>
@@ -187,6 +204,7 @@ Use the predictor, calibration parameters and conditional models from the same s
 
 - [method.md](docs/method.md) — Design variables, physical relations and conditional generation.
 - [data.md](docs/data.md) — Source database, geometry splits, checkpoints and output columns.
+- [controlled.md](docs/controlled.md) — Figure 3 and Tables S10–S14.
 - [reproduction.md](docs/reproduction.md) — Environment, commands, numerical tables and figures.
 - [validation.md](docs/validation.md) — Representative designs, CFD setup and numerical criteria.
 

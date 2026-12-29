@@ -27,7 +27,9 @@ Each computation writes to a separate `runs/<timestamp>_<command>/` directory an
 | `generate --target 1 --count 32 --seed 103` | Geometry and speed candidates | Optional |
 | `cfd` | Recomputed torque windows and power comparisons | Optional |
 | `cad` | Ten STEP solids, geometry and operating-point tables | Optional |
-| `fig2`, `fig3`, `supplement` | Mechanisms, Fluent comparisons and supplementary figures | Optional |
+| `controlled` | [Six numerical studies](controlled.md) and Tables S10–S14 | Optional |
+| `timing-records` | CPU and GPU medians in Table 3 | Optional |
+| `fig2`, `fig3`, `fig4`, `supplement` | Quantitative panels for Figures 2–4 and S1–S2 | Optional |
 | `split` | Rebuilt assignments, exclusions, diagnostics and coverage | Required |
 | `models` | Forward replay errors and network loading checks | Required |
 | `tables` | Benchmark and CFD tables from the reference predictions | Required |
@@ -56,7 +58,9 @@ Use `models` to replay the six forward predictors on the corresponding test rows
 | How do geometry generation and speed selection interact? | [Factorial ablation](../results/tables/T4_factorial.csv) |
 | What changes with feasible-mass weighting? | [Weighting comparison](../results/tables/T4_weight.csv) |
 | How often do designs enter an omitted angle interval? | [Angle coverage](../results/tables/T5_heldout_angle.csv) |
-| How does CFD power compare with the target? | [Operating points](../results/tables/Fig3_Fluent.csv) |
+| How much time did generation take? | [Table 3](../results/tables/T3_timing.csv) |
+| How do geometry and flow affect transport? | [Tables S10–S14](../results/controlled/) |
+| How does CFD power compare with the target? | [Operating points](../results/tables/Fig4_Fluent.csv) |
 
 ### Sampling and aggregation
 
@@ -84,7 +88,8 @@ A single-target request draws a different random sequence from the full target b
 |---|---|---|---|
 | 1 | ImpellerDiff architecture | [Architecture](../figures/architecture.png) | Supplied diagram |
 | 2 | Geometry, power sensitivity and operating conditions | [Physical interpretation](../figures/mechanisms.png) | `fig2` |
-| 3 | Fluent validation of five designs at three speeds | [Fluent results](../figures/cases_fluent.png) | `fig3` |
+| 3 | Controlled geometry, flow and mixing | [Six comparisons](../figures/mechanism_fluent.png) | `fig3` |
+| 4 | Fluent validation of five designs at three speeds | [Fluent results](../figures/cases_fluent.png) | `fig4` |
 | S1 | ImpellerDiff robust misses by target and holdout | [Miss counts](../figures/supplement/SI_targets.pdf) | `supplement` |
 | S2 | Convergence at perturbed speeds | [Convergence](../figures/supplement/SI_convergence.pdf) | `supplement` |
 
@@ -95,11 +100,16 @@ python reproduce.py cad
 python reproduce.py cfd
 python reproduce.py fig2
 python reproduce.py fig3
+python reproduce.py fig4
 python reproduce.py supplement
 ```
 
-The reference plots use Arial. Figure 2 in the manuscript is 2,048 × 1,913 pixels. The `fig2` command renders the same panels at 600 dpi for a width of 183 mm. The `fig3` check requires Arial and verifies the embedded text, panel layout and numerical labels.
+The Figure 2 command plots the quantitative data with the repository layout. The supplied manuscript image is 4,322 × 3,779 pixels. The [Figure 3 guide](controlled.md) identifies the panel inputs. The Figure 4 check requires Arial and verifies the embedded text, panel layout and numerical labels.
 
 ## Timing
+
+Run `python reproduce.py timing-records` to recreate [Table 3](../results/tables/T3_timing.csv) from the [recorded requests](../results/timing/). Each device configuration includes three batch measurements per method (10,240 designs per batch) and 960 individual requests per method (32 designs per request). The batch seed and target indices are −1. Compute each median before rounding, then report 100 × (1 − ImpellerDiff median / joint search median).
+
+The measurements used one CPU thread on an Intel Core Ultra 9 275HX. In the GPU-assisted configuration, an NVIDIA GeForce RTX 5080 Laptop GPU handled XGBoost inference for both methods and diffusion sampling for ImpellerDiff. Timings include transfers and synchronization. The device configurations ran in separate sessions. The following commands measure performance locally on the CPU.
 
 `python reproduce.py timing-smoke` checks both timing modes. `python reproduce.py timing` measures three repetitions with one CPU thread, 32 designs per target and alternating method order. Batch measurements aggregate 32 targets over ten seeds. Single-target measurements record individual requests. Model loading, search-index construction and subsequent scoring are excluded. Report timings with the corresponding hardware and thread configuration.

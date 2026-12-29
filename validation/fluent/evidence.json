@@ -7,7 +7,7 @@
     "S5"
   ],
   "solver": "Ansys Fluent 2026 R1",
-  "criterion": "Post hoc power interval [0.90, 1.10] relative to target for the five representative designs.",
+  "criterion": "The design tolerance is ±5% at each speed. The ±10% band in Figure 4g describes the plotted deviations. Numerical qualification is recorded separately.",
   "qualified_sources": {
     "S1_minus": {
       "slot": "S1_minus",
@@ -16,7 +16,6 @@
       "state": "qualified",
       "target": 0.0100723696852002,
       "power": 0.010718131736120809,
-      "hit": true,
       "iteration": 6800,
       "operation": {
         "case": "S1",
@@ -84,7 +83,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": false
     },
     "S1_nominal": {
       "slot": "S1_nominal",
@@ -93,7 +94,6 @@
       "state": "qualified",
       "target": 0.0100723696852002,
       "power": 0.010939763473927194,
-      "hit": true,
       "iteration": 6800,
       "operation": {
         "case": "S1",
@@ -165,7 +165,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": false
     },
     "S1_plus": {
       "slot": "S1_plus",
@@ -174,7 +176,6 @@
       "state": "qualified",
       "target": 0.0100723696852002,
       "power": 0.011163745253608135,
-      "hit": false,
       "iteration": 6800,
       "operation": {
         "case": "S1",
@@ -242,7 +243,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": false,
+      "inside_5pct": false
     },
     "S2_minus": {
       "slot": "S2_minus",
@@ -251,7 +254,6 @@
       "state": "qualified",
       "target": 0.1076564863320358,
       "power": 0.11140780541161771,
-      "hit": true,
       "iteration": 5200,
       "operation": {
         "case": "S2",
@@ -319,7 +321,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": true
     },
     "S2_nominal": {
       "slot": "S2_nominal",
@@ -328,7 +332,6 @@
       "state": "qualified",
       "target": 0.1076564863320358,
       "power": 0.1139433096576005,
-      "hit": true,
       "iteration": 5200,
       "operation": {
         "case": "S2",
@@ -400,7 +403,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": false
     },
     "S2_plus": {
       "slot": "S2_plus",
@@ -409,7 +414,6 @@
       "state": "qualified",
       "target": 0.1076564863320358,
       "power": 0.1165111721236345,
-      "hit": true,
       "iteration": 5200,
       "operation": {
         "case": "S2",
@@ -477,7 +481,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": false
     },
     "S3_minus": {
       "slot": "S3_minus",
@@ -486,7 +492,6 @@
       "state": "qualified",
       "target": 1.15066458158197,
       "power": 1.1685128263711222,
-      "hit": true,
       "iteration": 4800,
       "operation": {
         "case": "S3",
@@ -554,7 +559,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": true
     },
     "S3_nominal": {
       "slot": "S3_nominal",
@@ -563,7 +570,6 @@
       "state": "qualified",
       "target": 1.15066458158197,
       "power": 1.1996012598162404,
-      "hit": true,
       "iteration": 4800,
       "operation": {
         "case": "S3",
@@ -635,7 +641,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": true
     },
     "S3_plus": {
       "slot": "S3_plus",
@@ -644,7 +652,6 @@
       "state": "qualified",
       "target": 1.15066458158197,
       "power": 1.2312263472546356,
-      "hit": true,
       "iteration": 4800,
       "operation": {
         "case": "S3",
@@ -712,7 +719,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": false
     },
     "S4_minus": {
       "slot": "S4_minus",
@@ -721,7 +730,6 @@
       "state": "qualified",
       "target": 9.146263759595666,
       "power": 9.29051911979706,
-      "hit": true,
       "iteration": 73200,
       "operation": {
         "case": "S4",
@@ -789,7 +797,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": true
     },
     "S4_nominal": {
       "slot": "S4_nominal",
@@ -798,7 +808,6 @@
       "state": "qualified",
       "target": 9.146263759595666,
       "power": 9.54629204013855,
-      "hit": true,
       "iteration": 10200,
       "operation": {
         "case": "S4",
@@ -873,7 +882,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": true
     },
     "S4_plus": {
       "slot": "S4_plus",
@@ -882,7 +893,6 @@
       "state": "qualified",
       "target": 9.146263759595666,
       "power": 9.809027256895696,
-      "hit": true,
       "iteration": 7200,
       "operation": {
         "case": "S4",
@@ -950,7 +960,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": false
     },
     "S5_minus": {
       "slot": "S5_minus",
@@ -959,7 +971,6 @@
       "state": "qualified",
       "target": 29.901845514945443,
       "power": 29.530473721134936,
-      "hit": true,
       "iteration": 7800,
       "operation": {
         "case": "S5",
@@ -1027,7 +1038,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": true
     },
     "S5_nominal": {
       "slot": "S5_nominal",
@@ -1036,7 +1049,6 @@
       "state": "qualified",
       "target": 29.901845514945443,
       "power": 30.369544084297548,
-      "hit": true,
       "iteration": 9600,
       "operation": {
         "case": "S5",
@@ -1111,7 +1123,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": true
     },
     "S5_plus": {
       "slot": "S5_plus",
@@ -1120,7 +1134,6 @@
       "state": "qualified",
       "target": 29.901845514945443,
       "power": 31.227414542623173,
-      "hit": true,
       "iteration": 38000,
       "operation": {
         "case": "S5",
@@ -1188,7 +1201,9 @@
           "noise": true,
           "angular": true
         }
-      }
+      },
+      "inside_10pct": true,
+      "inside_5pct": true
     }
   },
   "plot_input_sha256": {

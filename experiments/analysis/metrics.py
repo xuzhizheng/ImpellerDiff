@@ -29,7 +29,7 @@ def read(q, **kw):
 
 
 def save(d, n, x):
-    x.to_csv(d / (n + ".csv"), index=False, encoding="utf-8-sig")
+    x.to_csv(d / (n + ".csv"), index=False, encoding="utf-8-sig", lineterminator="\n")
 
 
 def tables(dest):
@@ -217,15 +217,18 @@ def tables(dest):
         t5.MAE_W.mean(),
     ]
     save(dest, "T5_heldout_angle", t5)
+    from experiments.analysis.runtime import run as replay_timing
+    from experiments.controlled.study import run as controlled
+
+    replay_timing(RESULTS / "timing", dest)
+    controlled(dest)
     cf = validate_flow(dest)
     print(
         summary.loc[
             summary.method == "DDOM+A+B", ["scheme", "robust_mean_pct", "robust_std_pct"]
         ].to_string(index=False)
     )
-    print(
-        f"PASS | {tests:,} method slots | Fluent {cf.check.sum()}/15, {cf.groupby('case').check.all().sum()}/5 designs"
-    )
+    print(f"PASS | {tests:,} method slots | {power_summary(cf)}")
 
 
 def models(dest):
@@ -388,8 +391,25 @@ def validate_flow(dest):
             rtol=1e-8,
         )
     check_histories(cf, hist, dest)
-    cf["check"] = (cf.Fluent_W / cf.target_W).between(0.9, 1.1)
-    np.testing.assert_array_equal(cf.check, cf.inside_10pct)
-    save(dest, "Fig3_Fluent", cf)
-
+    ratio = cf.Fluent_W / cf.target_W
+    np.testing.assert_allclose(100 * (ratio - 1), cf.Fluent_pct, atol=1e-9)
+    cf["inside_5pct"] = ratio.between(0.95, 1.05)
+    np.testing.assert_array_equal(ratio.between(0.90, 1.10), cf.inside_10pct)
+    require(cf.Re.between(1, 100).all(), "CFD speeds outside the design domain")
+    save(dest, "Fig4_Fluent", cf)
     return cf
+
+
+def power_summary(cf):
+    """Keep numerical qualification, design tolerance and plot annotations separate."""
+    nominal = cf[cf.speed == "nominal"]
+    robust = cf.groupby("case").inside_5pct.all()
+    return (
+        f"Fluent: {cf.qualified.sum()}/{len(cf)} numerically qualified. "
+        f"Within ±5%: {nominal.inside_5pct.sum()}/{len(nominal)} at nominal speed, "
+        f"{cf.inside_5pct.sum()}/{len(cf)} points, "
+        f"{robust.sum()}/{len(robust)} designs at all three speeds. "
+        f"Nominal deviations: {nominal.Fluent_pct.min():+.2f}% to "
+        f"{nominal.Fluent_pct.max():+.2f}%. "
+        f"Figure 4g (±10% reference band): {cf.inside_10pct.sum()}/{len(cf)} points."
+    )

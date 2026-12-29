@@ -4,6 +4,7 @@
 /models/** -text
 /validation/** -text
 /figures/** -text
+*.step binary
 *.npz binary
 *.gz binary
 *.pt binary

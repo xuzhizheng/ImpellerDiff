@@ -13,6 +13,7 @@ ABLATION = RESULTS / "ablation"
 BASELINES = RESULTS / "baselines"
 CAD = ROOT / "validation/cad"
 FLUENT = ROOT / "validation/fluent"
+CONTROLLED = ROOT / "validation/controlled"
 FOLDS = ["primary", *(f"angle_fold_{i}" for i in range(1, 6))]
 SEEDS = [103, 227, 397, 761, 1009, 1301, 1601, 1901, 2203, 2503]
 

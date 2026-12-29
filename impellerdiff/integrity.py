@@ -2,6 +2,9 @@
 
 import ast
 import csv
+import math
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .data import check_data
 from .paths import CAD, FLUENT, FOLDS, MODELS, RAW, ROOT, SPLITS, get, require, sha
@@ -9,16 +12,35 @@ from .paths import CAD, FLUENT, FOLDS, MODELS, RAW, ROOT, SPLITS, get, require, 
 FIGURES = {
     "1": "figures/architecture.png",
     "2": "figures/mechanisms.png",
-    "3": "figures/cases_fluent.png",
+    "3": "figures/mechanism_fluent.png",
+    "4": "figures/cases_fluent.png",
     "S1": "figures/supplement/SI_targets.pdf",
     "S2": "figures/supplement/SI_convergence.pdf",
 }
 
 
+def _compare_table(actual, reference):
+    def equal(left, right):
+        if left == right:
+            return True
+        try:
+            return math.isclose(float(left), float(right), rel_tol=1e-9, abs_tol=1e-10)
+        except ValueError:
+            return False
+
+    a = csv.reader(actual.read_text(encoding="utf-8-sig").splitlines())
+    b = csv.reader(reference.read_text(encoding="utf-8-sig").splitlines())
+    for line, (row, expected) in enumerate(zip(a, b, strict=True), 1):
+        require(
+            len(row) == len(expected) and all(equal(x, y) for x, y in zip(row, expected)),
+            f"Reproduction mismatch in {actual.name} at line {line}",
+        )
+
+
 def verify():
     entries = get(ROOT / "checksums.json")
     figures = {path for path in entries if path.startswith("figures/")}
-    require(figures == set(FIGURES.values()), "Expected Figures 1–3 and S1–S2 in checksums.json")
+    require(figures == set(FIGURES.values()), "Expected Figures 1–4 and S1–S2 in checksums.json")
     for key, digest in entries.items():
         path = (ROOT / key).resolve()
         require(
@@ -65,6 +87,13 @@ def verify():
             and record["files_verified_against_review"],
             record["slot"],
         )
+        ratio = float(row["Fluent_W"]) / float(row["target_W"])
+        require(
+            record["inside_5pct"] == (0.95 <= ratio <= 1.05)
+            and record["inside_10pct"] == (0.90 <= ratio <= 1.10)
+            and record["inside_10pct"] == (row["inside_10pct"] == "True"),
+            record["slot"],
+        )
         require(
             float(row["Fluent_W"]) == record["power"]
             and int(row["native_exit"]) == record["native_exit"],
@@ -79,7 +108,22 @@ def verify():
         )
         for kind in ("fluid", "rotor"):
             require((CAD / f"{name}_{kind}_mm.step").is_file(), name)
+
+    from experiments.analysis.runtime import run as timing
+    from experiments.controlled.steady import run as steady
+    from experiments.controlled.transport import run as transport
+    from impellerdiff.paths import CONTROLLED, RESULTS
+
+    with TemporaryDirectory() as folder:
+        dest = Path(folder)
+        steady(CONTROLLED, dest)
+        transport(CONTROLLED, dest)
+        timing(RESULTS / "timing", dest)
+        for path in dest.glob("*.csv"):
+            ref = RESULTS / ("tables" if path.name == "T3_timing.csv" else "controlled") / path.name
+            _compare_table(path, ref)
     print(f"Verified {len(entries)} research files, six model sets and 15 CFD records.")
+    print("Recomputed Table 3 and Tables S10–S14 for the six controlled experiments.")
     print(
         "Database verified."
         if RAW.exists()

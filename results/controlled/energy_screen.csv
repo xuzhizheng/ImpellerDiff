@@ -1,0 +1,10 @@
+Re,within_balance,complete_group
+5,5,True
+10,5,True
+20,5,True
+40,5,True
+50,5,True
+60,2,False
+70,0,False
+80,0,False
+100,0,False
