@@ -9,6 +9,8 @@ import numpy as np
 import pymupdf as pm
 from PIL import Image
 
+from experiments.figures.typography import figure_family
+
 
 def sha(p):
     with p.open("rb") as fp:
@@ -139,10 +141,11 @@ def check(out, data):
         and "S5" in txt
         and "vs iteration" in txt
     )
+    expected_font = figure_family().replace(" ", "")
     fonts = []
     for row in p.get_fonts():
         assert len(pdf.extract_font(row[0])[3]) > 0 and row[2] != "Type3"
-        assert "Arial" in row[3], row
+        assert row[3].split("+")[-1].startswith(expected_font), row
         fonts.append(list(row[1:4]))
     print("Embedded fonts", fonts)
     spans = [
@@ -156,7 +159,11 @@ def check(out, data):
     sizes = sorted(set(round(s["size"], 2) for s in spans))
     print("Text sizes", sizes)
     for s in spans:
-        assert s["color"] == 0 and "Arial" in s["font"], (s["text"], s["font"], s["color"])
+        assert s["color"] == 0 and s["font"].startswith(expected_font), (
+            s["text"],
+            s["font"],
+            s["color"],
+        )
         assert p.rect.contains(pm.Rect(s["bbox"])), s["text"]
         assert 5.64 <= s["size"] <= 7.001 or (
             abs(s["size"] - 8) < 0.01 and s["text"].strip() in list("abcdefg")
@@ -288,4 +295,5 @@ def check(out, data):
         },
     )
     (out / "figure_checks.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    pdf.close()
     print("PASS", px, len(nodes), "SVG text nodes")

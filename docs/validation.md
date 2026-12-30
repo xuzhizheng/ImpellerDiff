@@ -1,6 +1,22 @@
-# Independent CFD comparison
+# Reproduce Figure 4
 
-[Overview](../README.md) · [Method](method.md) · [Data and models](data.md) · [Reproduction](reproduction.md)
+[Overview](../README.md) · [Method](method.md) · [Data](data.md) · [Reproduction](reproduction.md) · [Figure 3](controlled.md) · [Figure 4](validation.md)
+
+## Independent CFD comparison
+
+From the repository root in the [project environment](reproduction.md#environment), run
+
+```bash
+python reproduce.py fig4
+```
+
+Open the printed `runs/` folder. The command reconstructs power from the recorded moments and plots the nominal flow sections alongside the 15 operating points. It verifies the exported [figure](../figures/cases_fluent.png) offline on a CPU without the source database or Fluent.
+
+| Output | Contents |
+|---|---|
+| `cases_fluent.pdf`, `.png` and `.svg` | Five impellers, flow maps, torque histories and power comparisons |
+| `Fig4_Fluent.csv` and `torque_checks.csv` | 15 power comparisons and 982 checkpoint windows |
+| `figure_checks.json` | Numerical labels, field checksums, embedded fonts and layout checks |
 
 ## Five designs at three speeds
 
@@ -10,7 +26,7 @@ The table shows the signed relative deviation of Fluent shaft power from the req
 
 | Case | Target (W) | −1% speed | Nominal | +1% speed |
 |---|---:|---:|---:|---:|
-| S1 | 0.010072 | +6.411% | +8.612% | **+10.835%** |
+| S1 | 0.010072 | +6.411% | +8.612% | +10.835% |
 | S2 | 0.107656 | +3.485% | +5.840% | +8.225% |
 | S3 | 1.150665 | +1.551% | +4.253% | +7.001% |
 | S4 | 9.146264 | +1.577% | +4.374% | +7.246% |
@@ -32,15 +48,9 @@ The solver coordinates use a unit tank diameter. A physical length in millimetre
 
 ## Reconstruct the power
 
-```bash
-python reproduce.py cad
-python reproduce.py cfd
-python reproduce.py fig4
-```
-
 - `cad` constructs the five rotor and five fluid solids, reopens each STEP export, checks volumes and compares the case and speed tables.
 - `cfd` reads the [per-iteration moments](../validation/fluent/torque/) and verifies every recorded 200-iteration checkpoint. It writes `torque_checks.csv` and `Fig4_Fluent.csv`.
-- `fig4` reads the nominal pressure and speed sections and the complete [torque history](../validation/fluent/torque_history.csv). It checks numerical labels and the exported PDF, SVG and PNG.
+- `fig4` performs the `cfd` checks, then reads the nominal pressure and speed sections and the complete [torque history](../validation/fluent/torque_history.csv). It checks numerical labels and the exported PDF, SVG and PNG.
 
 These commands operate offline. The distributed data include extracted sections and hashes for the external three-dimensional case and data files. Running a new solver calculation or integrating stresses directly over a full field requires the corresponding mesh, case and data files.
 
@@ -58,7 +68,7 @@ The processed `rotor_mNm` column uses millinewton metres. Divide by 1,000 before
 
 The numerical review requires positive rotor and negative stationary moments, a continuity residual below $10^{-4}$ and all three momentum residuals at most $10^{-5}$. The relative rotor-moment change between consecutive 50-iteration windows and the relative population standard deviation of the terminal window must each stay at or below 1%. The absolute sum of rotor and stationary moments divided by the rotor magnitude must stay below 2%.
 
-All 15 operating points met the numerical criteria in Table S9. The [verification records](../validation/fluent/evidence.json) give the residuals, torque statistics and saved solution checks for each point.
+All 15 operating points met the numerical criteria in Table S9. The [verification records](../validation/fluent/evidence.json) give the residuals, torque statistics and saved solution checks for each point. S5 at +1% speed retains its nonzero native process exit code (`3221225477`). The archived files passed verification and the solution satisfied all six numerical checks. The process exit code and numerical qualification are reported separately.
 
 ### Section data
 

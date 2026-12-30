@@ -45,12 +45,18 @@ def run(dest: Path):
 
 
 def plot(dest: Path):
+    """Recompute the tables and plot the corresponding quantitative panels."""
+    run(dest)
+    plot_tables(dest)
+
+
+def plot_tables(dest: Path):
+    """Render a completed run without repeating the numerical analysis."""
     import pandas as pd
     from matplotlib.figure import Figure
 
     from experiments.figures import controlled, spatial
 
-    run(dest)
     controlled.render(CONTROLLED, dest, dest)
     spatial.render(CONTROLLED, dest, dest)
     contrast = pd.read_csv(dest / "power_contrasts.csv")
@@ -59,7 +65,11 @@ def plot(dest: Path):
     ax.axhline(0, lw=0.8, color="#485965")
     ax.plot(contrast.Re, contrast.Fluent, "s-", color="#008377", label="Fluent")
     ax.plot(
-        contrast.Re, contrast.surrogate, "o--", color="#21639A", label="Surrogate",
+        contrast.Re,
+        contrast.surrogate,
+        "o--",
+        color="#21639A",
+        label="Surrogate",
         markerfacecolor="white",
     )
     ax.set(xlabel="Reynolds number", ylabel="Power number sensitivity contrast, Δ")

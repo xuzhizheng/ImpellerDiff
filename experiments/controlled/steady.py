@@ -10,11 +10,13 @@ import math
 from itertools import product
 from pathlib import Path
 
-
 RE = (5, 10, 20, 40, 50, 60, 70, 80, 100)
 GEOMETRY = {
-    "G1": (30, 4.50), "G2": (25, 4.50), "G3": (35, 4.50),
-    "G4": (30, 4.25), "G5": (30, 4.75),
+    "G1": (30, 4.50),
+    "G2": (25, 4.50),
+    "G3": (35, 4.50),
+    "G4": (30, 4.25),
+    "G5": (30, 4.75),
 }
 CROSSED_RE = (10, 40, 80)
 WIDTHS = (4.25, 4.50, 4.75)
@@ -28,8 +30,10 @@ def _check(condition, message):
 
 def _close(actual, expected, label):
     # Case summaries were saved to 13 significant digits.
-    _check(math.isclose(actual, expected, rel_tol=1e-9, abs_tol=1e-9),
-           f"{label}: {actual} differs from {expected}")
+    _check(
+        math.isclose(actual, expected, rel_tol=1e-9, abs_tol=1e-9),
+        f"{label}: {actual} differs from {expected}",
+    )
 
 
 def _load(path, keys, expected):
@@ -74,10 +78,16 @@ def _power_and_flow(re, torque, flow):
     for g, t, f in zip(GEOMETRY, torque, flow):
         case = f"{g}, Re={re}"
         _check((t["theta_deg"], t["D_over_W"]) == GEOMETRY[g], case)
-        _check(0 <= t["continuity"] < 1e-4 and 0 <= t["max_momentum"] <= 1e-5,
-               f"{case}: residual limit")
-        _check(0 <= t["imbalance"] < 0.02 and 0 <= t["torque_drift"] <= 0.01
-               and 0 <= t["torque_cv"] <= 0.01, f"{case}: torque convergence")
+        _check(
+            0 <= t["continuity"] < 1e-4 and 0 <= t["max_momentum"] <= 1e-5,
+            f"{case}: residual limit",
+        )
+        _check(
+            0 <= t["imbalance"] < 0.02
+            and 0 <= t["torque_drift"] <= 0.01
+            and 0 <= t["torque_cv"] <= 0.01,
+            f"{case}: torque convergence",
+        )
         _close(t["mu_Pa_s"], 10 / re, f"{case} viscosity")
         _close(t["W_mm"] * t["D_over_W"], 100, f"{case} diameter")
         _close(t["E_mm"], 0.15 * t["W_mm"], f"{case} blade thickness")
@@ -95,15 +105,28 @@ def _power_and_flow(re, torque, flow):
     q = [f["side_plus_L_s"] - f["side_minus_L_s"] for f in flow]
     for g, net, f in zip(GEOMETRY, q, flow):
         _close(net, f["side_net_L_s"], f"{g}, Re={re} discharge")
-    s10 = dict(Re=re, Np_G1=np[0], S_theta_pressure=p[0], S_theta_viscous=v[0],
-               S_DW_pressure=p[1], S_DW_viscous=v[1], delta_Np=_contrast(np),
-               Q_G1_L_s=q[0], delta_Q=_contrast(q))
+    s10 = dict(
+        Re=re,
+        Np_G1=np[0],
+        S_theta_pressure=p[0],
+        S_theta_viscous=v[0],
+        S_DW_pressure=p[1],
+        S_DW_viscous=v[1],
+        delta_Np=_contrast(np),
+        Q_G1_L_s=q[0],
+        delta_Q=_contrast(q),
+    )
     f = flow[0]
-    profile = dict(Re=re, abs_S_theta=abs(angle), abs_S_DW=abs(width),
-                   delta_Np_mean50=_contrast(_column(torque, "Np_mean50")),
-                   axial_G1_pct=100*f["tank_Kz"], radial_G1_pct=100*f["tank_Kr"],
-                   azimuthal_G1_pct=100*f["tank_Kphi"],
-                   delta_Q_velocity=_contrast(_column(flow, "side_velocity_net_L_s")))
+    profile = dict(
+        Re=re,
+        abs_S_theta=abs(angle),
+        abs_S_DW=abs(width),
+        delta_Np_mean50=_contrast(_column(torque, "Np_mean50")),
+        axial_G1_pct=100 * f["tank_Kz"],
+        radial_G1_pct=100 * f["tank_Kr"],
+        azimuthal_G1_pct=100 * f["tank_Kphi"],
+        delta_Q_velocity=_contrast(_column(flow, "side_velocity_net_L_s")),
+    )
     return s10, profile
 
 
@@ -124,8 +147,12 @@ def _energy(re, torque, rows):
     if not all(accepted):
         return screen, None, None
 
-    s11 = dict(Re=re, shaft_G1_W=shaft[0], dissipation_G1_W=heat[0],
-               max_abs_balance_pct=max(map(abs, errors)))
+    s11 = dict(
+        Re=re,
+        shaft_G1_W=shaft[0],
+        dissipation_G1_W=heat[0],
+        max_abs_balance_pct=max(map(abs, errors)),
+    )
     for name in REGIONS:
         s11[name + "_G1_pct"] = 100 * rows[0][name + "_W"] / heat[0]
     s11.update(delta_shaft=_contrast(shaft), delta_dissipation=_contrast(heat))
@@ -163,38 +190,52 @@ def _interaction(re, grid, base):
         residual = 100 * (row["Np_final"] - additive) / center
         _close(additive, row["additive_Np"], f"{tag} additive estimate")
         _close(residual, row["residual_pct"], f"{tag} corner residual")
-        corners.append(dict(Re=re, theta_deg=theta, D_over_W=w,
-                            additive_Np=additive, residual_pct=residual))
+        corners.append(
+            dict(Re=re, theta_deg=theta, D_over_W=w, additive_Np=additive, residual_pct=residual)
+        )
 
     def reductions(field):
-        return [100 * (grid[re, 25, w][field] - grid[re, 35, w][field]) / center
-                for w in WIDTHS]
+        return [100 * (grid[re, 25, w][field] - grid[re, 35, w][field]) / center for w in WIDTHS]
 
     wide, middle, narrow = reductions("Np_final")
     p, v = reductions("Np_p"), reductions("Np_v")
     pressure, viscous = p[0] - p[2], v[0] - v[2]
     _close(pressure + viscous, wide - narrow, f"Re={re} interaction closure")
-    s12 = dict(Re=re, reduction_425_pct=wide, reduction_450_pct=middle,
-               reduction_475_pct=narrow, interaction_pp=wide - narrow,
-               pressure_pp=pressure, viscous_pp=viscous,
-               max_abs_residual_pct=max(abs(x["residual_pct"]) for x in corners))
+    s12 = dict(
+        Re=re,
+        reduction_425_pct=wide,
+        reduction_450_pct=middle,
+        reduction_475_pct=narrow,
+        interaction_pp=wide - narrow,
+        pressure_pp=pressure,
+        viscous_pp=viscous,
+        max_abs_residual_pct=max(abs(x["residual_pct"]) for x in corners),
+    )
     return s12, corners
 
 
 def run(data: Path, out: Path) -> None:
     """Write numerical tables and diagnostics after all input checks pass."""
+
     def base(name):
         return _load(data / name, ("Re", "geometry"), product(RE, GEOMETRY))
 
     torque = base("torque.csv")
     flow = base("discharge.csv")
     heat = base("dissipation.csv")
-    grid = _load(data / "interaction.csv", ("Re", "theta_deg", "D_over_W"),
-                 product(CROSSED_RE, (25, 30, 35), WIDTHS))
-    surfaces = _load(data / "control_surfaces.csv", ("Re", "radius_D"),
-                     product((10, 20, 40, 50), (0.55, 0.60, 0.65)))
-    shells = _load(data / "regional_contributions.csv", ("distance_D",),
-                   [(0.025,), (0.05,), (0.10,)])
+    grid = _load(
+        data / "interaction.csv",
+        ("Re", "theta_deg", "D_over_W"),
+        product(CROSSED_RE, (25, 30, 35), WIDTHS),
+    )
+    surfaces = _load(
+        data / "control_surfaces.csv",
+        ("Re", "radius_D"),
+        product((10, 20, 40, 50), (0.55, 0.60, 0.65)),
+    )
+    shells = _load(
+        data / "regional_contributions.csv", ("distance_D",), [(0.025,), (0.05,), (0.10,)]
+    )
     s10, s11, s12, profiles, screens, corners = [], [], [], [], [], []
     contributions = {}
     for re in RE:
@@ -221,17 +262,25 @@ def run(data: Path, out: Path) -> None:
     for k, value in change.items():
         _close(value, shells[0.05,][k], f"0.05D change in {k}")
     for (thickness,), row in shells.items():
-        _close(sum(row[k] for k in REGIONS), row["delta_volume_on_shaft"],
-               f"{thickness}D regional sum")
+        _close(
+            sum(row[k] for k in REGIONS), row["delta_volume_on_shaft"], f"{thickness}D regional sum"
+        )
         _close(sum(change.values()), row["delta_shaft"], f"{thickness}D shaft change")
-        _close(row["delta_volume_on_shaft"] + row["gap"], row["delta_shaft"],
-               f"{thickness}D closure")
+        _close(
+            row["delta_volume_on_shaft"] + row["gap"], row["delta_shaft"], f"{thickness}D closure"
+        )
 
     results = {
-        "table_S10.csv": s10, "table_S11.csv": s11, "table_S12.csv": s12,
-        "flow_profiles.csv": profiles, "energy_screen.csv": screens,
-        "regional_change.csv": [dict(Re_start=40, Re_end=50, distance_D=0.05,
-                                     **change, delta_shaft=sum(change.values()))],
+        "table_S10.csv": s10,
+        "table_S11.csv": s11,
+        "table_S12.csv": s12,
+        "flow_profiles.csv": profiles,
+        "energy_screen.csv": screens,
+        "regional_change.csv": [
+            dict(
+                Re_start=40, Re_end=50, distance_D=0.05, **change, delta_shaft=sum(change.values())
+            )
+        ],
         "corner_residuals.csv": corners,
     }
     out.mkdir(parents=True, exist_ok=True)
@@ -240,5 +289,6 @@ def run(data: Path, out: Path) -> None:
             writer = csv.DictWriter(fp, fieldnames=list(records[0]), lineterminator="\n")
             writer.writeheader()
             for row in records:
-                writer.writerow({k: format(v, ".12g") if isinstance(v, float) else v
-                                 for k, v in row.items()})
+                writer.writerow(
+                    {k: format(v, ".12g") if isinstance(v, float) else v for k, v in row.items()}
+                )

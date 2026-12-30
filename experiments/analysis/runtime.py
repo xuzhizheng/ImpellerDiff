@@ -12,7 +12,6 @@ from itertools import product
 from pathlib import Path
 from statistics import median
 
-
 SEEDS = (103, 227, 397, 761, 1009, 1301, 1601, 1901, 2203, 2503)
 TASKS = {
     "batch": (10240, "s", 1_000_000_000, 3),
@@ -56,13 +55,18 @@ def run(data: Path, out: Path):
             joint_ns, impeller_ns = median(joint), median(impeller)
             # Compute the reduction from the two unrounded pooled medians.
             saving = 100 * (joint_ns - impeller_ns) / joint_ns
-            rows.append(dict(
-                task=task, configuration=label, designs_per_request=designs,
-                requests_per_method=len(joint), unit=unit,
-                joint_search_median=f"{joint_ns / scale:.{places}f}",
-                impellerdiff_median=f"{impeller_ns / scale:.{places}f}",
-                time_saved_pct=f"{saving:.2f}",
-            ))
+            rows.append(
+                dict(
+                    task=task,
+                    configuration=label,
+                    designs_per_request=designs,
+                    requests_per_method=len(joint),
+                    unit=unit,
+                    joint_search_median=f"{joint_ns / scale:.{places}f}",
+                    impellerdiff_median=f"{impeller_ns / scale:.{places}f}",
+                    time_saved_pct=f"{saving:.2f}",
+                )
+            )
     out.mkdir(parents=True, exist_ok=True)
     with (out / "T3_timing.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")

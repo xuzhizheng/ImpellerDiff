@@ -32,16 +32,24 @@ def save(d, n, x):
     x.to_csv(d / (n + ".csv"), index=False, encoding="utf-8-sig", lineterminator="\n")
 
 
-def tables(dest):
+def tables(dest, *, check_source=True):
+    """Aggregate archived predictions, with an optional audit against raw CFD labels."""
     from sklearn.metrics import r2_score
 
-    raw = fw.load_data(RAW)
+    from impellerdiff.integrity import check_tables
+
+    raw = fw.load_data(RAW) if check_source else None
     split = read(SPLITS / "assignments.csv")
-    np.testing.assert_array_equal(raw.mixer_id, split.mixer_id)
-    require(len(raw) == 99701 and len(read(SPLITS / "exclusions.csv")) == 299, "raw roles")
-    require(
-        not raw.duplicated(["T/D", "H/T", "T/C", "D/W", "E/W", "theta"]).any(), "duplicate geometry"
-    )
+    require(len(split) == 99701 and len(read(SPLITS / "exclusions.csv")) == 299, "split sizes")
+    require(split.mixer_id.is_unique and split.geometry_id.is_unique, "duplicate assignment")
+    if raw is not None:
+        np.testing.assert_array_equal(raw.mixer_id, split.mixer_id)
+        require(
+            not raw.duplicated(["T/D", "H/T", "T/C", "D/W", "E/W", "theta"]).any(),
+            "duplicate geometry",
+        )
+    else:
+        print("Using archived predictions. Run 'tables' to audit the source database as well.")
     np.testing.assert_array_equal(
         (split[FOLDS[1:]] == "test").sum(axis=1), split.primary.eq("train").astype(int)
     )
@@ -55,6 +63,7 @@ def tables(dest):
         test = split[fold].eq("test")
         if fold != "primary":
             require(split.loc[~split.primary.eq("train"), fold].eq("outside").all(), fold)
+        if fold != "primary" and raw is not None:
             t = int(fold[-1]) - 1
             u = raw.theta * 3 / np.pi
             np.testing.assert_array_equal(
@@ -65,11 +74,12 @@ def tables(dest):
                 ((u[idx] < (t / 5 - 0.02)) | (u[idx] > ((t + 1) / 5 + 0.02))).all(), "angle buffer"
             )
         z = read(X / fold / "forward.csv.gz")
-        np.testing.assert_array_equal(z.id, raw.mixer_id[test])
-        np.testing.assert_allclose(z.Np, raw.Np[test], rtol=1e-10)
-        np.testing.assert_allclose(
-            z.W, raw.Np[test] * raw.Re[test] ** 3 * raw["T/D"][test] / 300000, rtol=1e-10
-        )
+        np.testing.assert_array_equal(z.id, split.mixer_id[test])
+        if raw is not None:
+            np.testing.assert_allclose(z.Np, raw.Np[test], rtol=1e-10)
+            np.testing.assert_allclose(
+                z.W, raw.Np[test] * raw.Re[test] ** 3 * raw["T/D"][test] / 300000, rtol=1e-10
+            )
         for method in ["trend", "trend_XGB", "MLP", "direct_XGB"]:
             pw = z.W * z[method] / z.Np
             forwards.append(
@@ -88,6 +98,22 @@ def tables(dest):
         for method in ["uniform", "search", "MDN", "cINN", "cVAE"]:
             parts[method] = read(X / fold / (method + ".csv.gz"))
         parts["unweighted"] = read(A / fold / "unweighted_scores.csv.gz")
+        require(
+            set(parts)
+            == {
+                "DDOM",
+                "DDOM+A",
+                "DDOM+B",
+                "DDOM+A+B",
+                "uniform",
+                "search",
+                "MDN",
+                "cINN",
+                "cVAE",
+                "unweighted",
+            },
+            f"{fold}: unexpected method set",
+        )
         for method, g in parts.items():
             require(
                 len(g) == 10240 and not g.duplicated(["target_id", "seed", "slot"]).any(), method
@@ -223,6 +249,8 @@ def tables(dest):
     replay_timing(RESULTS / "timing", dest)
     controlled(dest)
     cf = validate_flow(dest)
+    require(tests == 614400, f"Unexpected number of evaluation rows: {tests}")
+    check_tables(dest, full=True)
     print(
         summary.loc[
             summary.method == "DDOM+A+B", ["scheme", "robust_mean_pct", "robust_std_pct"]

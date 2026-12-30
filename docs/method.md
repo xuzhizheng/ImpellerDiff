@@ -1,10 +1,10 @@
 # From shaft power to geometry and speed
 
-[Overview](../README.md) · [Data and models](data.md) · [Reproduction](reproduction.md) · [CFD validation](validation.md)
+[Overview](../README.md) · [Method](method.md) · [Data](data.md) · [Reproduction](reproduction.md) · [Figure 3](controlled.md) · [Figure 4](validation.md)
 
 ## Design domain
 
-Four identical rectangular blades share a radial shaft and are separated by 90°. The liquid occupies an unbaffled cylindrical tank. The model uses six independent geometry variables and one operating variable, in the order below.
+Four identical rectangular blades are spaced 90° apart around a vertical shaft. The liquid occupies an unbaffled cylindrical tank. The model uses six independent geometry variables and one operating variable, in the order below.
 
 | Input | Definition | Admissible interval |
 |---|---|---:|

@@ -42,8 +42,9 @@ def _fields(data, tables):
             values = maps[f"phi_relative_{re}"]
             if values.shape != (200, 100) or not np.nanmin(values) > 0:
                 raise ValueError(f"Invalid G1 dissipation grid at Re={re}")
-            np.testing.assert_allclose(maps[f"power_W_{re}"],
-                                       energy.loc[re, "dissipation_G1_W"], rtol=1e-9)
+            np.testing.assert_allclose(
+                maps[f"power_W_{re}"], energy.loc[re, "dissipation_G1_W"], rtol=1e-9
+            )
             result["j"][re] = values
     for re in (10, 40, 80):
         subset = bins[bins["case"] == f"P{re}_G1"]
@@ -63,10 +64,14 @@ def _draw(fig, fields, letter, title, note, cmap, norm, ticks, extend="neither")
     top = height if letter in ("f", "j") else height / 2
     h = 2.63
     w = h * (0.80 if letter == "f" else 0.40)
-    fig.text((left + 0.30) / width, (top - 0.33) / height,
-             f"({letter})  {title}", fontsize=12, weight="bold")
-    fig.text((left + 0.30) / width, (top - 0.58) / height, note,
-             fontsize=9, color="#455D6F")
+    fig.text(
+        (left + 0.30) / width,
+        (top - 0.33) / height,
+        f"({letter})  {title}",
+        fontsize=12,
+        weight="bold",
+    )
+    fig.text((left + 0.30) / width, (top - 0.58) / height, note, fontsize=9, color="#455D6F")
     y = top - 3.64
     for i, (re, field) in enumerate(fields.items()):
         x = left + 0.78 + i * (4.46 - w) / (len(fields) - 1)
@@ -75,15 +80,22 @@ def _draw(fig, fields, letter, title, note, cmap, norm, ticks, extend="neither")
         if letter in ("r", "v"):
             radius = 0.5 * np.sqrt(np.linspace(0, 1, 11))
             z = np.linspace(0, 1.25, 25)
-            artist = ax.pcolormesh(radius, z, field, shading="flat", cmap=cmap,
-                                   norm=norm, rasterized=True)
+            artist = ax.pcolormesh(
+                radius, z, field, shading="flat", cmap=cmap, norm=norm, rasterized=True
+            )
             for level in (1.25 / 3, 2.5 / 3):
                 ax.axhline(level, color="white", lw=1.6)
                 ax.axhline(level, color="#263849", lw=0.9, ls=(0, (3, 2)))
         else:
             start = -0.5 if letter == "f" else 0
-            artist = ax.imshow(field, extent=(start, 0.5, 0, 1.25), origin="lower",
-                               cmap=cmap, norm=norm, interpolation="nearest")
+            artist = ax.imshow(
+                field,
+                extent=(start, 0.5, 0, 1.25),
+                origin="lower",
+                cmap=cmap,
+                norm=norm,
+                interpolation="nearest",
+            )
         ax.set_aspect("equal")
         ax.set_yticks([0, 0.25, 0.5, 0.75, 1, 1.25])
         if i == 0:
@@ -104,27 +116,66 @@ def _draw(fig, fields, letter, title, note, cmap, norm, ticks, extend="neither")
 def render(data: Path, tables: Path, dest: Path) -> None:
     """Save spatial_panels.pdf and spatial_panels.png after table generation."""
     fields = _fields(data, tables)
-    with mpl.rc_context({
-        "font.family": "DejaVu Sans", "font.size": 9, "pdf.fonttype": 42,
-        "axes.edgecolor": "#526A7B", "axes.linewidth": 0.6,
-        "axes.labelcolor": "#183043", "text.color": "#183043",
-        "xtick.color": "#183043", "ytick.color": "#183043",
-        "xtick.major.size": 2.5, "ytick.major.size": 2.5,
-        "xtick.labelsize": 8.1, "ytick.labelsize": 8.1,
-    }):
+    with mpl.rc_context(
+        {
+            "font.family": "DejaVu Sans",
+            "font.size": 9,
+            "pdf.fonttype": 42,
+            "axes.edgecolor": "#526A7B",
+            "axes.linewidth": 0.6,
+            "axes.labelcolor": "#183043",
+            "text.color": "#183043",
+            "xtick.color": "#183043",
+            "ytick.color": "#183043",
+            "xtick.major.size": 2.5,
+            "ytick.major.size": 2.5,
+            "xtick.labelsize": 8.1,
+            "ytick.labelsize": 8.1,
+        }
+    ):
         fig = Figure(figsize=(12.8, 8.7), facecolor="white")
-        _draw(fig, fields["f"], "f", "Axial velocity in G1",
-              "Vertical cut at 22.5°  •  Axial velocity / tip speed  •  Upward positive",
-              "RdBu_r", Normalize(-0.12, 0.12), [-0.12, -0.06, 0, 0.06, 0.12], "both")
-        _draw(fig, fields["j"], "j", "Viscous dissipation in G1",
-              "Azimuthal average  •  Local dissipation rate / tank mean",
-              "magma", LogNorm(1e-3, 1e3), [10.0**i for i in range(-3, 4)], "min")
-        _draw(fig, fields["r"], "r", "Particle retention at turn 50",
-              "G1 particles in each bin that never left their initial layer (%)",
-              "viridis", Normalize(0, 100), [0, 25, 50, 75, 100])
-        _draw(fig, fields["v"], "v", "Tracer concentration at turn 50",
-              "G1 at matched shaft power  •  Local tracer concentration / tank mean",
-              "RdYlBu_r", Normalize(0, 4), [0, 1, 2, 3, 4])
+        _draw(
+            fig,
+            fields["f"],
+            "f",
+            "Axial velocity in G1",
+            "Vertical cut at 22.5°  •  Axial velocity / tip speed  •  Upward positive",
+            "RdBu_r",
+            Normalize(-0.12, 0.12),
+            [-0.12, -0.06, 0, 0.06, 0.12],
+            "both",
+        )
+        _draw(
+            fig,
+            fields["j"],
+            "j",
+            "Viscous dissipation in G1",
+            "Azimuthal average  •  Local dissipation rate / tank mean",
+            "magma",
+            LogNorm(1e-3, 1e3),
+            [10.0**i for i in range(-3, 4)],
+            "min",
+        )
+        _draw(
+            fig,
+            fields["r"],
+            "r",
+            "Particle retention at turn 50",
+            "G1 particles in each bin that never left their initial layer (%)",
+            "viridis",
+            Normalize(0, 100),
+            [0, 25, 50, 75, 100],
+        )
+        _draw(
+            fig,
+            fields["v"],
+            "v",
+            "Tracer concentration at turn 50",
+            "G1 at matched shaft power  •  Local tracer concentration / tank mean",
+            "RdYlBu_r",
+            Normalize(0, 4),
+            [0, 1, 2, 3, 4],
+        )
         dest.mkdir(parents=True, exist_ok=True)
         for suffix in ("pdf", "png"):
             fig.savefig(dest / f"spatial_panels.{suffix}", dpi=250)

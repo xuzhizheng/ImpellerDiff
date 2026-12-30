@@ -6,33 +6,25 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 
 from experiments.figures.schematic import draw_impeller
+from experiments.figures.typography import FALLBACK, figure_family
+from impellerdiff.integrity import compare_table
 
 
+@mpl.rc_context()
 def render(data, output):
     def read(s):
         return pd.read_csv(data / (s + ".csv"))
 
+    family = figure_family()
     mpl.rcParams.update(
         {
-            "font.family": "DejaVu Sans",
-            "font.size": 8,
-            "axes.titlesize": 10,
             "axes.titleweight": "bold",
-            "axes.labelsize": 8,
             "axes.spines.top": False,
             "axes.spines.right": False,
-            "axes.linewidth": 0.65,
-            "xtick.labelsize": 7,
-            "ytick.labelsize": 7,
             "pdf.fonttype": 42,
             "svg.fonttype": "none",
-            "legend.fontsize": 7,
             "legend.frameon": False,
-        }
-    )
-    mpl.rcParams.update(
-        {
-            "font.family": "Arial",
+            "font.family": family,
             "font.size": 6,
             "axes.titlesize": 7,
             "axes.labelsize": 6,
@@ -58,7 +50,7 @@ def render(data, output):
         4,
         3,
         left=0.074,
-        right=0.985,
+        right=0.976 if family == FALLBACK else 0.985,
         bottom=0.057,
         top=0.973,
         wspace=0.48,
@@ -271,6 +263,7 @@ def render(data, output):
     shares = 100 * mean_abs / mean_abs.sum()
     share_table = pd.DataFrame({"mean_abs_SHAP_Np": mean_abs, "share_pct": shares})
     share_table.to_csv(output / "feature_shares.csv", index_label="feature")
+    compare_table(output / "feature_shares.csv", data / "feature_shares.csv")
     palette = ["#0072b2", "#e69f00", "#009e73", "#cc79a7", "#68558c", "#56b4e9", "#6b7477"]
     ring = panel_e.inset_axes([0.29, 0.24, 0.34, 0.47])
     ring.pie(
@@ -359,3 +352,4 @@ def render(data, output):
     axk.set_title("Omitted-angle hits / entries", loc="left", pad=4)
     for ext in ["pdf", "svg", "png"]:
         fig.savefig(output / ("mechanisms." + ext), dpi=600, facecolor="white")
+    plt.close(fig)

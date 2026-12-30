@@ -1,6 +1,6 @@
 # Reproducing the experiments
 
-[Overview](../README.md) · [Method](method.md) · [Data and models](data.md) · [CFD validation](validation.md)
+[Overview](../README.md) · [Method](method.md) · [Data](data.md) · [Reproduction](reproduction.md) · [Figure 3](controlled.md) · [Figure 4](validation.md)
 
 ## Environment
 
@@ -17,19 +17,35 @@ If `impeller-dev` already exists with the required packages, activate it directl
 
 The integrity check uses only the Python standard library. It verifies the [checksums](../checksums.json) for the reference files and checks the database if present. The offline tests cover inference, bounds, physical units, conditional models, a small CPU training example and the torque records. Run with Python assertions enabled.
 
+## Offline report
+
+```bash
+python reproduce.py paper
+```
+
+Open `index.html` in the printed folder. The report works without a web server. Keep the folder together when sharing it. The run verifies the input hashes, aggregates 614,400 method evaluations, reconstructs shaft power from the torque histories and rebuilds the controlled comparisons. Each of 22 benchmark and study CSV files is checked against its published reference. Figure 2 adds a separate check of the feature shares. The `replay.json` file lists the software versions, matched tables, input manifest digest and output hashes.
+
+The report uses the archived splits, predictions, timing measurements and field extracts. It runs no new training or CFD calculation. To check the source labels and angle buffers against the original database as well, run the [source-data commands](#reproduce-the-numerical-results).
+
 ## Commands and inputs
 
 Each computation writes to a separate `runs/<timestamp>_<command>/` directory and saves its arguments in `command.json`. The `verify` command is read-only. The `fetch-data` command stores the database under `data/raw/`. The equivalent module entry point is `python -m impellerdiff`.
 
 | Command after `python reproduce.py` | Main output | Source database |
 |---|---|---|
+| `verify` | Check reference files and recompute 12 CSV files in a temporary directory | Optional |
+| `paper` | Offline report, tables and quantitative figures | Optional |
+| `fetch-data` or `fetch-data --source PATH` | [Verified database cache](data.md#source-simulations) | Download or local copy |
 | `predict --design 2.5 1.2 3 3.5 0.15 0.523599 50` | One design evaluated at three speeds | Optional |
 | `generate --target 1 --count 32 --seed 103` | Geometry and speed candidates | Optional |
 | `cfd` | Recomputed torque windows and power comparisons | Optional |
 | `cad` | Ten STEP solids, geometry and operating-point tables | Optional |
 | `controlled` | [Six numerical studies](controlled.md) and Tables S10–S14 | Optional |
 | `timing-records` | CPU and GPU medians in Table 3 | Optional |
-| `fig2`, `fig3`, `fig4`, `supplement` | Quantitative panels for Figures 2–4 and S1–S2 | Optional |
+| `fig2` | Geometry effects and feature shares | Optional |
+| [`fig3`](controlled.md) | Recomputed controlled studies and quantitative panels | Optional |
+| [`fig4`](validation.md) | Recomputed torque and power comparisons and verified figure exports | Optional |
+| `supplement` | Figures S1–S2 | Optional |
 | `split` | Rebuilt assignments, exclusions, diagnostics and coverage | Required |
 | `models` | Forward replay errors and network loading checks | Required |
 | `tables` | Benchmark and CFD tables from the reference predictions | Required |
@@ -48,7 +64,7 @@ python reproduce.py theory
 python reproduce.py tables
 ```
 
-Use `models` to replay the six forward predictors on the corresponding test rows. It also checks the parameter shapes of 18 diffusion networks and 18 conditional baselines. Use `tables` for the exact benchmark sample set.
+Use `models` to replay the six forward predictors on the corresponding test rows. It also checks the parameter shapes of 18 diffusion networks and 18 conditional baselines. Use `tables` to recompute the benchmark and controlled tables from the archived sample set and check label values, angle assignments and exclusion buffers against the source. The `paper` and `tables` commands use the same aggregation code.
 
 | Question | Reference result |
 |---|---|
@@ -76,9 +92,11 @@ The primary result averages over sampling seeds. For the angle study, average th
 python reproduce.py train
 ```
 
-The [training sequence](../experiments/pipeline.py) fits the trend and residual trees, calibrates the speed selector, and trains joint, weighted and unweighted diffusion networks per fold. It evaluates paired variants, fits comparison methods, scores the candidates with a second predictor and computes the geometry and speed analyses. The fitted parameters and outputs remain under the new run directory. The second predictor shares the training observations with the main model.
+The [training sequence](../experiments/pipeline.py) fits the trend and residual trees, calibrates the speed selector, and trains joint, weighted and unweighted diffusion networks per fold. It evaluates paired variants, fits comparison methods, scores the candidates with a second predictor and computes the geometry and speed analyses. The fitted parameters and outputs remain under the new run directory. The second predictor shares the training observations with the main model. Subsequent CLI commands continue to use the bundled reference models and predictions.
 
 Run `python reproduce.py analyze` to estimate sensitivities using the supplied models. The [mechanism results](../results/mechanisms/) include permutation importance, interventional Shapley values, accumulated local effects, local speed elasticity, feasible interval widths and angle coverage.
+
+The geometry analysis reuses recorded weighted samples and draws the unweighted comparison again. For the published plots, `fig2` uses the archived analysis tables.
 
 A single-target request draws a different random sequence from the full target batch. CPU and GPU outputs may also differ. To use a particular fold, run `python reproduce.py generate --target 1 --fold angle_fold_3 --count 32 --seed 103`. This selects the model trained without the 24° to 36° interval. It places no angle constraint on the generated geometry.
 
@@ -104,7 +122,7 @@ python reproduce.py fig4
 python reproduce.py supplement
 ```
 
-The Figure 2 command plots the quantitative data with the repository layout. The supplied manuscript image is 4,322 × 3,779 pixels. The [Figure 3 guide](controlled.md) identifies the panel inputs. The Figure 4 check requires Arial and verifies the embedded text, panel layout and numerical labels.
+The repository supplies Figure 1 as a diagram. Figure 2 redraws the archived analysis with the repository layout. [Figure 3](controlled.md) exports three groups of quantitative panels, with the original schematics preserved in the supplied manuscript image. [Figure 4](validation.md) reconstructs the power table and checks embedded text, layout and numerical labels. Figures 2, 4, S1 and S2 use Arial where available and Matplotlib's bundled DejaVu Sans otherwise. Font metrics and file metadata can vary by platform.
 
 ## Timing
 

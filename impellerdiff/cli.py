@@ -8,16 +8,17 @@ from datetime import datetime
 from pathlib import Path
 
 from .data import check_data, fetch
-from .paths import ABLATION, FLUENT, FOLDS, MODELS, RAW, RESULTS, ROOT, SPLITS
+from .paths import ABLATION, FOLDS, MODELS, RAW, RESULTS, ROOT, SPLITS
 
 
 def parser():
     app = argparse.ArgumentParser(description=__doc__)
     commands = app.add_subparsers(dest="command", required=True)
     for name, description in {
-        "verify": "Check reference file hashes and study structure",
+        "verify": "Check reference hashes and recompute 12 CSV files using only standard Python",
+        "paper": "Recompute tables and plots offline and build a local HTML report",
         "models": "Replay the six forward predictors and load all comparison networks",
-        "tables": "Recompute the benchmark tables and CFD power comparisons",
+        "tables": "Recompute benchmark and CFD tables and audit the original database",
         "split": "Reconstruct grouped and buffered splits",
         "theory": "Check the feasible-mass identity at 32 targets",
         "train": "Fit and evaluate all models on six splits",
@@ -26,14 +27,14 @@ def parser():
         "cfd": "Recalculate shaft power from the recorded torque and speed",
         "fig2": "Plot the geometry and operating conditions in Figure 2",
         "controlled": "Recompute the six controlled studies and Tables S10-S14",
-        "fig3": "Plot the controlled flow, particle and mixing results in Figure 3",
-        "fig4": "Plot and verify the five generated designs at three speeds in Figure 4",
+        "fig3": "Recompute Tables S10–S14 and plot the quantitative panels of Figure 3",
+        "fig4": "Reconstruct power and plot the five designs at three speeds in Figure 4",
         "timing-records": "Rebuild Table 3 from archived CPU and GPU measurements",
         "supplement": "Plot miss counts (Figure S1) and convergence (Figure S2)",
         "timing": "Benchmark generation and joint search on one CPU thread",
         "timing-smoke": "Measure a single batch and request per method",
     }.items():
-        commands.add_parser(name, help=description)
+        commands.add_parser(name, help=description, description=description)
     data = commands.add_parser(
         "fetch-data", help="Download or import the SHA-256 verified mixer database"
     )
@@ -58,7 +59,11 @@ def parser():
 
 def execute(args, dest):
     cmd = args.command
-    if cmd in {"predict", "generate"}:
+    if cmd == "paper":
+        from experiments.paper import build
+
+        build(dest)
+    elif cmd in {"predict", "generate"}:
         from .inference import generate, predict
 
         if cmd == "predict":
@@ -129,11 +134,11 @@ def execute(args, dest):
         run(RESULTS / "timing", dest)
         print((dest / "T3_timing.csv").read_text(encoding="utf8"))
     elif cmd == "fig4":
-        from experiments.figures.check_flow import check
-        from experiments.figures.flow import render
+        from experiments.analysis.metrics import power_summary, validate_flow
+        from experiments.paper import figure_four
 
-        render(FLUENT, dest)
-        check(dest, FLUENT)
+        print(power_summary(validate_flow(dest)))
+        figure_four(dest)
     elif cmd == "supplement":
         from experiments.figures.supplement import render
 
@@ -164,7 +169,7 @@ def main(argv=None):
             "timing-smoke",
         }:
             check_data()
-        if cmd.startswith("timing") or cmd in {"fig3", "fig4"}:
+        if cmd.startswith("timing") or cmd in {"fig3", "fig4", "paper"}:
             for name in ("OMP", "MKL", "OPENBLAS", "NUMEXPR", "BLIS"):
                 os.environ[name + "_NUM_THREADS"] = "1"
         os.environ.setdefault("MPLBACKEND", "Agg")
@@ -175,5 +180,5 @@ def main(argv=None):
         )
         print("Output directory", dest, flush=True)
         execute(args, dest)
-    except (ValueError, FileNotFoundError, ConnectionError) as err:
+    except (ValueError, FileNotFoundError, PermissionError, ConnectionError) as err:
         app.error(str(err))

@@ -3,11 +3,29 @@
 import ast
 import csv
 import math
+from itertools import zip_longest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from experiments.analysis.runtime import run as timing
+from experiments.controlled.steady import run as steady
+from experiments.controlled.transport import run as transport
+
 from .data import check_data
-from .paths import CAD, FLUENT, FOLDS, MODELS, RAW, ROOT, SPLITS, get, require, sha
+from .paths import (
+    CAD,
+    CONTROLLED,
+    FLUENT,
+    FOLDS,
+    MODELS,
+    RAW,
+    RESULTS,
+    ROOT,
+    SPLITS,
+    get,
+    require,
+    sha,
+)
 
 FIGURES = {
     "1": "figures/architecture.png",
@@ -19,7 +37,45 @@ FIGURES = {
 }
 
 
-def _compare_table(actual, reference):
+def reference_tables(full):
+    """Expected inputs to a comparison, independent of which outputs actually exist."""
+    controlled = [
+        "corner_residuals",
+        "energy_screen",
+        "exchange_discharge",
+        "flow_profiles",
+        "mixing_pairs",
+        "regional_change",
+        "table_S10",
+        "table_S11",
+        "table_S12",
+        "table_S13",
+        "table_S14",
+    ]
+    tables = ["T3_timing"]
+    if full:
+        controlled.extend(["model_comparison", "power_contrasts"])
+        tables.extend(
+            [
+                "T1_splits",
+                "T2_forward",
+                "T2_inverse",
+                "T4_factorial",
+                "T4_weight",
+                "T5_heldout_angle",
+                "Fig4_Fluent",
+                "by_seed_pct",
+            ]
+        )
+    return [
+        *(RESULTS / "controlled" / f"{n}.csv" for n in controlled),
+        *(RESULTS / "tables" / f"{n}.csv" for n in tables),
+    ]
+
+
+def compare_table(actual, reference):
+    """Check each header, field and row, allowing small floating-point differences."""
+
     def equal(left, right):
         if left == right:
             return True
@@ -30,15 +86,30 @@ def _compare_table(actual, reference):
 
     a = csv.reader(actual.read_text(encoding="utf-8-sig").splitlines())
     b = csv.reader(reference.read_text(encoding="utf-8-sig").splitlines())
-    for line, (row, expected) in enumerate(zip(a, b, strict=True), 1):
+    for line, (row, expected) in enumerate(zip_longest(a, b), 1):
         require(
-            len(row) == len(expected) and all(equal(x, y) for x, y in zip(row, expected)),
+            row is not None
+            and expected is not None
+            and len(row) == len(expected)
+            and all(equal(x, y) for x, y in zip(row, expected)),
             f"Reproduction mismatch in {actual.name} at line {line}",
         )
 
 
+def check_tables(dest, *, full):
+    references = reference_tables(full)
+    for reference in references:
+        actual = dest / reference.name
+        require(actual.is_file(), f"Missing output table {reference.name}")
+        compare_table(actual, reference)
+    print(f"Matched {len(references)} recomputed CSV files to their references.")
+
+
 def verify():
     entries = get(ROOT / "checksums.json")
+    for path in reference_tables(full=True):
+        name = path.relative_to(ROOT).as_posix()
+        require(name in entries, f"Missing reference in checksums.json: {name}")
     figures = {path for path in entries if path.startswith("figures/")}
     require(figures == set(FIGURES.values()), "Expected Figures 1–4 and S1–S2 in checksums.json")
     for key, digest in entries.items():
@@ -109,19 +180,12 @@ def verify():
         for kind in ("fluid", "rotor"):
             require((CAD / f"{name}_{kind}_mm.step").is_file(), name)
 
-    from experiments.analysis.runtime import run as timing
-    from experiments.controlled.steady import run as steady
-    from experiments.controlled.transport import run as transport
-    from impellerdiff.paths import CONTROLLED, RESULTS
-
     with TemporaryDirectory() as folder:
         dest = Path(folder)
         steady(CONTROLLED, dest)
         transport(CONTROLLED, dest)
         timing(RESULTS / "timing", dest)
-        for path in dest.glob("*.csv"):
-            ref = RESULTS / ("tables" if path.name == "T3_timing.csv" else "controlled") / path.name
-            _compare_table(path, ref)
+        check_tables(dest, full=False)
     print(f"Verified {len(entries)} research files, six model sets and 15 CFD records.")
     print("Recomputed Table 3 and Tables S10–S14 for the six controlled experiments.")
     print(

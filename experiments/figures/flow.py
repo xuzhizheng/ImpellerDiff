@@ -15,9 +15,10 @@ import matplotlib.tri as mtri
 import numpy as np
 from matplotlib.collections import LineCollection, PolyCollection
 from matplotlib.colors import AsinhNorm, LinearSegmentedColormap, Normalize
-from matplotlib.font_manager import FontProperties, findfont
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
+
+from experiments.figures.typography import FALLBACK, figure_family
 
 W, H = 183, 240
 TEXT = RULE = TICK = "#000000"
@@ -81,8 +82,7 @@ def read_inputs(base):
 
 
 def type_setup():
-    f = "Arial"
-    findfont(FontProperties(family=f), fallback_to_default=False)
+    f = figure_family()
     mpl.rcParams.update(
         {
             "font.family": f,
@@ -128,6 +128,10 @@ def box(x, y, w, h):
 
 
 def label(x, y, s, size=6.0, bold=False, align="left", color=TEXT, **kw):
+    # The fallback is wider. Fit the fixed 183 mm layout without shrinking
+    # panel letters or dropping below the smallest original annotation.
+    if mpl.rcParams["font.family"][0] == FALLBACK and size < 8:
+        size = max(5.65, size * 0.89)
     return fig.text(
         x / W,
         1 - y / H,
@@ -402,7 +406,8 @@ def torques(r, cy, hist):
 def keys():
     label(0.90, 156.63, "Unbaffled tank, Ø300 mm", 6.8, True)
     label(0.90, 160.29, "Fluent at nominal speed (b–e)", 6.6)
-    label(47.2, 158.32, "Speed / tip speed", 6.50, True)
+    wide = mpl.rcParams["font.family"][0] == FALLBACK
+    label(45.2 if wide else 47.2, 158.32, "Speed / tip speed", 6.50, True)
     colorbar(
         67.72,
         155.36,
@@ -412,8 +417,9 @@ def keys():
         [0, 0.2, 0.4, 0.6, 0.8, 1.01],
         ["0", "0.2", "0.4", "0.6", "0.8", "1.01"],
     )
-    label(101.1, 156.63, "Pressure", 6.47, True)
-    label(101.1, 160.29, "coefficient", 6.47, True)
+    key_x = 100.7 if wide else 101.1
+    label(key_x, 156.63, "Pressure", 6.47, True)
+    label(key_x, 160.29, "coefficient", 6.47, True)
     colorbar(
         114.9,
         155.36,
@@ -430,6 +436,7 @@ def keys():
 
 
 def powers(rows):
+    wide = mpl.rcParams["font.family"][0] == FALLBACK
     hit = sum(d["inside_10pct"] == "True" for d in rows)
     assert hit == 14 and len(rows) == 15
     fully = sum(
@@ -466,9 +473,11 @@ def powers(rows):
             continue
         label(centers[i], 170.15 if second else 171.74, first, 6.40, True, "center")
         if i == 6:
-            label(centers[i] - 1.21, 173.39, "(×10", 6.1, align="center")
-            label(centers[i] + 2.22, 172.67, "−6", 5.65, align="center")
-            label(centers[i] + 3.82, 173.39, ")", 6.1, align="center")
+            # Leave enough room for the superscript on wider typefaces.
+            offsets = (-1.6, 2.75, 4.67) if wide else (-1.21, 2.22, 3.82)
+            label(centers[i] + offsets[0], 173.39, "(×10", 6.1, align="center")
+            label(centers[i] + offsets[1], 172.67, "−6", 5.65, align="center")
+            label(centers[i] + offsets[2], 173.39, ")", 6.1, align="center")
         elif second:
             label(centers[i], 173.33, second, 6.15, False, "center")
     mark(35.90, 170.28, True)
@@ -519,7 +528,9 @@ def powers(rows):
         mark(trans(v2), y, False)
         for v, is_cfd in ((v1, False), (v2, True)):
             sign = 1 if is_cfd and not 7.25 < v < 10 else -1
-            mask = (is_cfd and (sign < 0 or -3.2 < v < 0)) or (not is_cfd and 0 < v < 3.1)
+            mask = (is_cfd and (sign < 0 or -3.2 < v < 0 or (wide and 6.9 < v < 10))) or (
+                not is_cfd and 0 < v < 3.1
+            )
             label(
                 trans(v) + sign * (1.27 if is_cfd and 6.9 < v < 7.3 else 1.56),
                 y,
@@ -531,6 +542,7 @@ def powers(rows):
             )
 
 
+@mpl.rc_context()
 def render(data, folder):
     global fig
     type_setup()

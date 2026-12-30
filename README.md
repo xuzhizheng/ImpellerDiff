@@ -2,15 +2,20 @@
 
 **Physics-guided inverse design of impellers through conditional diffusion**
 
-ImpellerDiff proposes impeller geometries and rotational speeds for a target shaft power. The same forward model can estimate power for a specified design. The reference system is an unbaffled cylindrical tank with four rectangular blades, a tank diameter of 0.30 m, a fluid density of 1,000 kg/m³ and a dynamic viscosity of 1 Pa·s.
+Give ImpellerDiff a target shaft power in watts. It proposes impeller geometries and rotational speeds, then predicts power at nominal speed and at ±1% speed. You can also evaluate an existing design.
 
-<a name="contents"></a>[Generate designs](#generate-designs-for-1-w) · [Evaluate a design](#evaluate-a-specified-design) · [Python interface](#python-interface) · [Interpret results](#interpret-the-results) · [Reproduce Figure 3](docs/controlled.md) · [Data attribution](#data-attribution) · [Directory map](#directory-map)
+[Quick start](#quick-start) · [Python API](#python-interface) · [Results](#interpret-the-results) · [All figures and tables](docs/reproduction.md) · [Directory map](#directory-map)
+
+| [Reproduce Figure 3](docs/controlled.md) | [Reproduce Figure 4](docs/validation.md) |
+|:---|:---|
+| Six controlled studies of flow and mixing (G1–G5) | Five generated designs at three speeds (S1–S5) |
+| `python reproduce.py fig3` | `python reproduce.py fig4` |
 
 ![Feasibility-guided geometry diffusion followed by power-guided speed generation](figures/architecture.png)
 
-## Generate designs for 1 W
+## Quick start
 
-Run the following commands from a terminal with Conda. The repository includes trained models for CPU inference. Generating designs requires neither the training database nor a CFD installation.
+Clone the repository or [download the ZIP](https://github.com/xuzhizheng/ImpellerDiff/archive/refs/heads/main.zip) and extract it. For a ZIP download, start in the extracted folder containing `reproduce.py` and skip the first two commands.
 
 ```bash
 git clone https://github.com/xuzhizheng/ImpellerDiff.git
@@ -18,14 +23,27 @@ cd ImpellerDiff
 conda env create -f environment.yml
 conda activate impeller-dev
 python reproduce.py verify
+```
+
+After setup, the examples below run offline on a CPU with the supplied models and records. They require no training database or Fluent installation. The [reference system](docs/method.md) has four rectangular blades in an unbaffled cylindrical tank of diameter 0.30 m. The reference fluid density is 1,000 kg/m³ and the dynamic viscosity is 1 Pa·s.
+
+### Reproduce the paper results
+
+```bash
+python reproduce.py paper
+```
+
+Open **`index.html`** in the printed `runs/` directory. The report links Tables 1–5 and S10–S14, quantitative panels, numerical checks and supporting CSV files. It uses archived predictions, device timings and CFD records. See [what each command rebuilds](docs/reproduction.md#commands-and-inputs) for the full source-data audit and training instructions.
+
+### Generate designs for 1 W
+
+```bash
 python reproduce.py generate --target 1 --count 32 --seed 103 --device cpu
 ```
 
-Run `python reproduce.py --help` for all commands. The [reproduction guide](docs/reproduction.md#commands-and-inputs) lists the inputs and expected outputs for each experiment.
+Open `predictions.csv` in the printed directory. Each row gives one candidate with dimensions in millimetres, blade angle in degrees, shaft speed in rpm and power estimates in watts. The `robust_surrogate` column flags designs that meet the ±5% target at all three speeds. The CSV retains every sample, including misses. See the [output columns](docs/data.md#output-columns) for units and boundary cases.
 
-Open `predictions.csv` in the printed `runs/` directory. Each row gives one candidate with dimensions in millimetres, blade angle in degrees, shaft speed in rpm and power estimates in watts. The `robust_surrogate` column flags designs that meet the ±5% target at all three speeds. The CSV includes every sample so that the denominator stays visible.
-
-## Evaluate a specified design
+### Evaluate a specified design
 
 ```bash
 python reproduce.py predict --design 2.5 1.2 3 3.5 0.15 0.523599 50
@@ -39,7 +57,7 @@ The seven values are `T/D`, `H/T`, `T/C`, `D/W`, `E/W`, blade angle **in radians
 
 ## Python interface
 
-The Python interface returns pandas DataFrames.
+Run Python from the repository root. Both functions return pandas DataFrames. The [method guide](docs/method.md#design-domain) lists the valid input ranges.
 
 ```python
 from impellerdiff.inference import generate, predict
@@ -62,17 +80,20 @@ The hit rate uses the same surrogate that guides speed selection. The uncertaint
 
 The [five generated impellers](docs/validation.md) were each evaluated at three speeds in Fluent. All 15 solutions passed the numerical checks. Nominal deviations ranged from +1.56% to +8.61%. Three of five designs met ±5% at nominal speed. Across speeds, 8 of 15 points met that tolerance, including all three speeds for S5. These selected designs cannot establish the overall hit rate.
 
-## Reproduce the controlled experiments
+## Figures and tables
 
-[Figure 3](figures/mechanism_fluent.png) examines torque, radial discharge, viscous dissipation, angle–width interactions, particle exchange and mixing at matched shaft power. The [experiment guide](docs/controlled.md) maps each panel to its source data and analysis. All three commands below work offline with the supplied files.
+Run each command from the repository root. Use `python reproduce.py --help` for all options.
 
-```bash
-python reproduce.py controlled
-python reproduce.py fig3
-python reproduce.py timing-records
-```
-
-The six studies use [45 base flows](validation/controlled/torque.csv), [12 additional factorial corners](validation/controlled/interaction.csv) and [15 matched-power conditions](results/controlled/table_S14.csv). The last command recomputes [Table 3](results/tables/T3_timing.csv) from recorded CPU and GPU timings. Use `python reproduce.py fig4` for the five generated designs.
+| Material | Run separately | Source and scope |
+|---|---|---|
+| [Figure 1](figures/architecture.png) | Supplied diagram | [Geometry diffusion and speed selection](docs/method.md) |
+| [Figure 2](figures/mechanisms.png) | `python reproduce.py fig2` | [Geometry effects and speed sensitivity](results/mechanisms/) |
+| [Figure 3](figures/mechanism_fluent.png) | `python reproduce.py fig3` | [Six controlled studies and quantitative panels](docs/controlled.md) |
+| [Figure 4](figures/cases_fluent.png) | `python reproduce.py fig4` | [Torque reconstruction, flow maps and power deviations](docs/validation.md) |
+| [Figures S1–S2](figures/supplement/) | `python reproduce.py supplement` | [Miss counts and convergence](results/supplement/) |
+| [Tables 1–5](results/tables/) | `python reproduce.py tables` | [Source database required](docs/data.md#source-simulations) for the additional label and split checks |
+| [Table 3](results/tables/T3_timing.csv) | `python reproduce.py timing-records` | [Archived CPU and GPU measurements](docs/reproduction.md#timing) |
+| [Tables S10–S14](results/controlled/) | `python reproduce.py controlled` | [45 base flows, 12 factorial corners and 15 matched-power cases](docs/controlled.md#study-design) |
 
 ## Data attribution
 
@@ -80,7 +101,7 @@ The training labels come from the [mixing-ann database](https://github.com/chaos
 
 ## Directory map
 
-Expand a directory to explore its subfolders, key files and related guides. The map covers all three directory levels in this repository. All paths are relative to the repository root.
+Expand a directory to explore its subfolders, key files and related guides. All paths are relative to the repository root.
 
 <details>
 <summary>data/ — Source simulations, geometry splits and coverage</summary>
@@ -109,6 +130,7 @@ Expand a directory to explore its subfolders, key files and related guides. The 
 
 [Open experiments/](experiments/) · [Reproduction guide](docs/reproduction.md) · [Training sequence](experiments/pipeline.py) · [Split construction](experiments/splits.py)
 
+- [paper.py](experiments/paper.py) — Build the [offline report](experiments/report.html) and validate its file links.
 - [ablation/](experiments/ablation/) — Compare geometry generation, speed selection and feasibility weighting in Table 4.
 - [baselines/](experiments/baselines/) — Fit and evaluate the forward and inverse comparison methods.
 - [analysis/](experiments/analysis/) — Recompute metrics, geometry sensitivities and feasible operating ranges.
@@ -192,6 +214,11 @@ Use the predictor, calibration parameters and conditional models from the same s
 
 [Open tests/](tests/) · [Environment and test commands](docs/reproduction.md#environment)
 
+- [test_reproduction.py](tests/test_reproduction.py) — Reference comparisons, report links and guide navigation.
+- [test_controlled.py](tests/test_controlled.py) — Controlled experiments and mixing diagnostics.
+- [test_data.py](tests/test_data.py) — Verified imports, download errors and recovery of damaged caches.
+- [test_inference_inputs.py](tests/test_inference_inputs.py) — Parameter types, ranges and device selection.
+- [test_plot_fonts.py](tests/test_plot_fonts.py) — Portable figure labels.
 - [test_models.py](tests/test_models.py) — Conditional distributions and diffusion checkpoints.
 - [test_study.py](tests/test_study.py) — Physical units, design bounds, inference, torque histories and supplementary miss counts.
 
@@ -206,7 +233,7 @@ Use the predictor, calibration parameters and conditional models from the same s
 - [data.md](docs/data.md) — Source database, geometry splits, checkpoints and output columns.
 - [controlled.md](docs/controlled.md) — Figure 3 and Tables S10–S14.
 - [reproduction.md](docs/reproduction.md) — Environment, commands, numerical tables and figures.
-- [validation.md](docs/validation.md) — Representative designs, CFD setup and numerical criteria.
+- [validation.md](docs/validation.md) — Figure 4, representative designs, CFD setup and numerical criteria.
 
 </details>
 

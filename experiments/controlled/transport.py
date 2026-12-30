@@ -10,7 +10,6 @@ import csv
 import math
 from pathlib import Path
 
-
 GEOMETRIES = ("G1", "G2", "G3", "G4", "G5")
 RE = (5, 10, 20, 40, 50, 60, 70, 80, 100)
 REFERENCE_RE = (10, 40, 80)
@@ -49,8 +48,9 @@ def _save(path, rows):
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         for row in rows:
-            writer.writerow({k: format(v, ".12g") if isinstance(v, float) else v
-                             for k, v in row.items()})
+            writer.writerow(
+                {k: format(v, ".12g") if isinstance(v, float) else v for k, v in row.items()}
+            )
 
 
 def _change(value, baseline):
@@ -64,27 +64,38 @@ def _exchange(data, particles):
     control = _index(data, "swirl_control.csv", "geometry")
     cases = {(g, re) for g in GEOMETRIES for re in RE}
     _require(particles.keys() == cases == discharge.keys(), "Expected 45 base flows")
-    _require(history.keys() == {(g, re, t) for g, re in cases for t in range(51)},
-             "Expected retention at turns 0 through 50 for each flow")
+    _require(
+        history.keys() == {(g, re, t) for g, re in cases for t in range(51)},
+        "Expected retention at turns 0 through 50 for each flow",
+    )
     _require(control.keys() == {(g,) for g in GEOMETRIES}, "Missing swirl controls")
     for (g,), c in control.items():
-        _require(0 <= c["deep30_pct"] <= c["deep15_pct"] <= c["exit_pct"] <= 100,
-                 f"{g}: inconsistent swirl control")
+        _require(
+            0 <= c["deep30_pct"] <= c["deep15_pct"] <= c["exit_pct"] <= 100,
+            f"{g}: inconsistent swirl control",
+        )
 
     rows = []
     for g, re in sorted(cases, key=lambda key: (key[1], key[0])):
         p, q = particles[g, re], discharge[g, re]
         label = f"{g}, Re={re}"
-        _require(sum(p[f"{k}_n"] for k in LAYERS) == p["n"] == 40000,
-                 f"{label}: incorrect initial particle count")
-        _require(0 <= p["deep30_pct"] <= p["deep15_pct"] <= p["leave_pct"] <= 100,
-                 f"{label}: inconsistent penetration depths")
+        _require(
+            sum(p[f"{k}_n"] for k in LAYERS) == p["n"] == 40000,
+            f"{label}: incorrect initial particle count",
+        )
+        _require(
+            0 <= p["deep30_pct"] <= p["deep15_pct"] <= p["leave_pct"] <= 100,
+            f"{label}: inconsistent penetration depths",
+        )
         for layer in LAYERS:
             col = f"{layer}_retained_pct"
             values = [history[g, re, t][col] for t in range(51)]
-            _require(values[0] == 100 and values[-1] >= 0
-                     and all(a >= b for a, b in zip(values, values[1:])),
-                     f"{label}: invalid {layer} first-exit history")
+            _require(
+                values[0] == 100
+                and values[-1] >= 0
+                and all(a >= b for a, b in zip(values, values[1:])),
+                f"{label}: invalid {layer} first-exit history",
+            )
             _check(values[-1], p[col], f"{label}: {col}")
         retained = sum(p[f"{k}_n"] * p[f"{k}_retained_pct"] for k in LAYERS) / p["n"]
         _check(100 - retained, p["leave_pct"], f"{label}: first exits")
@@ -92,19 +103,23 @@ def _exchange(data, particles):
         _check(flow, q["side_net_L_s"], f"{label}: net discharge")
         ref = discharge[g, 40]
         ref_flow = ref["side_plus_L_s"] - ref["side_minus_L_s"]
-        rows.append(dict(
-            geometry=g, Re=re, deep30_pct=p["deep30_pct"], net_discharge_L_s=flow,
-            deep30_change_pct=_change(p["deep30_pct"], particles[g, 40]["deep30_pct"]),
-            discharge_change_pct=_change(flow, ref_flow),
-        ))
+        rows.append(
+            dict(
+                geometry=g,
+                Re=re,
+                deep30_pct=p["deep30_pct"],
+                net_discharge_L_s=flow,
+                deep30_change_pct=_change(p["deep30_pct"], particles[g, 40]["deep30_pct"]),
+                discharge_change_pct=_change(flow, ref_flow),
+            )
+        )
     return rows
 
 
 def _layers(data, particles):
     """Aggregate the same bins by particle count for retention and volume for tracer."""
     bins = _index(data, "spatial_bins_50.csv", "case", "z_band", "r_band")
-    expected = {(f"P{re}_G1", z, r) for re in REFERENCE_RE
-                for z in range(24) for r in range(10)}
+    expected = {(f"P{re}_G1", z, r) for re in REFERENCE_RE for z in range(24) for r in range(10)}
     _require(bins.keys() == expected, "Expected three G1 grids of 24 by 10 bins")
     rows = []
     for re in REFERENCE_RE:
@@ -116,11 +131,13 @@ def _layers(data, particles):
             band = [bins[case, z, r] for z in range(k * 8, k * 8 + 8) for r in range(10)]
             count = sum(b["particles_at_turn50"] for b in band)
             volume = sum(b["cell_volume_fraction"] for b in band)
-            kept = sum(b["particles_at_turn50"] * b["never_left_at_turn50_pct"] / 100
-                       for b in band)
+            kept = sum(b["particles_at_turn50"] * b["never_left_at_turn50_pct"] / 100 for b in band)
             tracer = sum(b["cell_volume_fraction"] * b["mean_relative"] for b in band)
-            _check(kept, initial[f"{layer}_n"] * initial[f"{layer}_retained_pct"] / 100,
-                   f"{case}: {layer} retained count")
+            _check(
+                kept,
+                initial[f"{layer}_n"] * initial[f"{layer}_retained_pct"] / 100,
+                f"{case}: {layer} retained count",
+            )
             current[f"{layer}_current_pct"] = 100 * kept / count
             concentration[f"{layer}_relative_concentration"] = tracer / volume
             total_count += count
@@ -129,8 +146,9 @@ def _layers(data, particles):
         _check(total_count, initial["n"], f"{case}: particles")
         _check(total_volume, 1, f"{case}: volume fraction")
         _check(total_tracer, 1, f"{case}: relative concentration")
-        rows.append(dict(Re=re, **current, top_origin_pct=initial["top_retained_pct"],
-                         **concentration))
+        rows.append(
+            dict(Re=re, **current, top_origin_pct=initial["top_retained_pct"], **concentration)
+        )
     return rows
 
 
@@ -150,8 +168,10 @@ def _crossing(case, summary, samples):
     _require(end in samples, f"{case}: missing confirmation endpoint")
     bound = summary["max_confirmation_CoV"]
     observed = max(row["CoV"] for s, row in samples.items() if hit <= s <= end)
-    _require(observed <= bound + 1e-12 and bound <= COV_LIMIT,
-             f"{case}: inconsistent one-turn confirmation")
+    _require(
+        observed <= bound + 1e-12 and bound <= COV_LIMIT,
+        f"{case}: inconsistent one-turn confirmation",
+    )
     time = hit * dt
     _check(time, summary["t95_s"], f"{case}: time to threshold")
     _check(hit / STEPS_PER_TURN, summary["Nt95"], f"{case}: turns to threshold")
@@ -190,14 +210,32 @@ def _mixing(data):
                 base_time = time
             change = _change(time, base_time)
             _check(change, point["time_change_pct"], f"{case}: time change")
-            table.append(dict(target_W=target, geometry=g, rpm=point["rpm"],
-                              actual_Re=actual_re, power_W=power, power_error_pct=error,
-                              t95_s=time, Nt95=speed * time, time_change_pct=change))
+            table.append(
+                dict(
+                    target_W=target,
+                    geometry=g,
+                    rpm=point["rpm"],
+                    actual_Re=actual_re,
+                    power_W=power,
+                    power_error_pct=error,
+                    t95_s=time,
+                    Nt95=speed * time,
+                    time_change_pct=change,
+                )
+            )
             if g != "G1":
-                pairs.append(dict(reference=ref, variant=case, target_W=target,
-                                  power_change_pct=_change(power, base["power_W"]),
-                                  reference_t95_s=base_time, variant_t95_s=time,
-                                  time_difference_s=time - base_time, time_change_pct=change))
+                pairs.append(
+                    dict(
+                        reference=ref,
+                        variant=case,
+                        target_W=target,
+                        power_change_pct=_change(power, base["power_W"]),
+                        reference_t95_s=base_time,
+                        variant_t95_s=time,
+                        time_difference_s=time - base_time,
+                        time_change_pct=change,
+                    )
+                )
     return table, pairs
 
 

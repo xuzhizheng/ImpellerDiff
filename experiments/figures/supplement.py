@@ -7,15 +7,18 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Rectangle
 
+from experiments.figures.typography import FALLBACK, figure_family
 from impellerdiff.paths import FLUENT, RESULTS
 
 
+@mpl.rc_context()
 def render(out):
+    family = figure_family()
     target = pd.read_csv(RESULTS / "supplement/targets.csv")
     hist = pd.read_csv(FLUENT / "torque_history.csv")
     mpl.rcParams.update(
         {
-            "font.family": "Arial",
+            "font.family": family,
             "font.size": 8.6,
             "pdf.fonttype": 42,
             "mathtext.fontset": "stix",
@@ -59,8 +62,9 @@ def render(out):
     ax.tick_params(length=0, pad=3)
     ax.tick_params(axis="x", labelsize=7.6)
     ax.spines[["bottom", "left"]].set_visible(False)
-    fig.text(0.106, 0.944, "Misses per 320 designs", weight="bold", fontsize=9)
-    fig.text(0.992, 0.944, "Blank cells indicate no misses", ha="right", fontsize=8.2)
+    title_y = 0.935 if family == FALLBACK else 0.944
+    fig.text(0.106, title_y, "Misses per 320 designs", weight="bold", fontsize=9)
+    fig.text(0.992, title_y, "Blank cells indicate no misses", ha="right", fontsize=8.2)
     fig.savefig(out / "SI_targets.pdf", metadata={"Creator": "ImpellerDiff", "CreationDate": None})
     plt.close(fig)
     fig, axs = plt.subplots(1, 3, figsize=(7.08, 2.09), sharey=True)

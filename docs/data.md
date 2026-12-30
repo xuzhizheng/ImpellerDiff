@@ -1,6 +1,6 @@
 # Data and model reference
 
-[Overview](../README.md) · [Method](method.md) · [Reproduction](reproduction.md) · [CFD validation](validation.md)
+[Overview](../README.md) · [Method](method.md) · [Data](data.md) · [Reproduction](reproduction.md) · [Figure 3](controlled.md) · [Figure 4](validation.md)
 
 ## Source simulations
 
@@ -19,6 +19,8 @@ python reproduce.py fetch-data --source /path/to/mixer_database_0-99999.txt
 ```
 
 Both commands verify the file before storing it under `data/raw/`. A matching local copy is reused. The expected SHA-256 is `ce0075d005eb5be7a4282323486122e3069cdba916b3da6f6d81993eb540e9bf`. Preserve the byte encoding and line endings when copying the file.
+
+If a download fails, use the `--source` command with an existing copy of the pinned revision. If the local cache fails verification, a verified import backs up the damaged file under a unique `.bak` name in `data/raw/` before replacement. A failed checksum leaves the original file in place.
 
 ## Rows and split definitions
 

@@ -1,16 +1,24 @@
-# Controlled impeller experiments
+# Reproduce Figure 3
 
-[Overview](../README.md) · [Reproduction guide](reproduction.md) · [Independent designs](validation.md) · [Figure 3](../figures/mechanism_fluent.png)
+[Overview](../README.md) · [Method](method.md) · [Data](data.md) · [Reproduction](reproduction.md) · [Figure 3](controlled.md) · [Figure 4](validation.md)
 
-Run these commands from the repository root in the project environment. They use the supplied records and the primary predictor. No CFD installation, training database or GPU is needed.
+## Controlled impeller experiments
+
+From the repository root in the [project environment](reproduction.md#environment), run
 
 ```bash
-python reproduce.py verify
-python reproduce.py controlled
 python reproduce.py fig3
 ```
 
-The second command writes Tables S10–S14 and diagnostics to a new directory in `runs/`. The third also produces plots. [Reference tables](../results/controlled/) are separate from the [case records](../validation/controlled/). The [manuscript image](../figures/mechanism_fluent.png) includes schematics. The regenerated panels show the quantitative comparisons.
+Open the printed `runs/` folder. The command recomputes [Tables S10–S14 and diagnostics](../results/controlled/) from [case records](../validation/controlled/) and the primary predictor, then exports three sets of quantitative panels as PDF and PNG. The [manuscript figure](../figures/mechanism_fluent.png) also contains the original schematics.
+
+| Output stem | Contents |
+|---|---|
+| `power_contrasts` | Model and Fluent sensitivity contrasts |
+| `spatial_panels` | Field maps for panels f, j, r and v |
+| `controlled_panels` | Remaining comparisons, layer summaries and power offsets |
+
+Use `python reproduce.py controlled` for tables alone. Both commands work offline on a CPU without the source database or Fluent.
 
 ## Study design
 
@@ -66,8 +74,6 @@ The volume-weighted concentration standard deviation divided by the volume-weigh
 ## Quantitative panels
 
 The [spatial arrays](../validation/controlled/G1_maps.npz) support the reference-impeller velocity and dissipation panels. Panel f samples the 22.5° vertical cut on a 400 × 500 grid, using the source triangle's axial velocity divided by tip speed. Panel j uses the reviewed native strain rates aggregated by centroid over 100 radial and 200 height intervals. The plotted value is the local dissipation power per liquid volume divided by its tank mean. See the [field definitions](../experiments/figures/spatial.py) for masks and array orientation.
-
-The Figure 3 command writes PNG and PDF files in three groups. The model comparison is in `power_contrasts`. The maps for f, j, r and v are in `spatial_panels`. The remaining numerical comparisons, including layer summaries and power offsets, are in `controlled_panels`. The original illustration contains the tank and particle schematics.
 
 ## Scope of the supplied records
 
